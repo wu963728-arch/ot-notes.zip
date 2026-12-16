@@ -1,0 +1,7 @@
+# 避免誤傳個案檔案
+*.doc
+*.docx
+*.xlsx
+*.zip
+*.pdf
+*.csv

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>OT 活動紀錄小幫手</title>
+<link rel="stylesheet" href="style.css"></head><body>
+<header><div class="w"><h1>活動紀錄</h1><div class="day"><button id="prev" aria-label="前一個工作日">‹</button><input type="date" id="date" aria-label="紀錄日期"><button id="next" aria-label="下一個工作日">›</button><button id="today">今天</button><span id="dl"></span></div></div></header>
+<div id="warn" hidden><div class="w">這個瀏覽器無法儲存資料，關閉頁面後內容會消失。請寫完就複製。</div></div>
+
+<div class="w"><div class="pts" id="pts" role="group" aria-label="個案"></div><p id="prog"></p></div>
+
+<main class="w main"><section aria-label="點選表現">
+<div class="tool"><label>訓練項目<select id="item"></select></label><label>搜尋句子<input id="q" type="search" placeholder="例如：倦怠"></label></div>
+<label style="display:flex;gap:8px;align-items:center;min-height:44px;font-size:14px"><input type="checkbox" id="all" style="width:20px;min-height:20px">也顯示其他項目專用的句子（購物、電影、點歌等）</label>
+<div id="bank"></div>
+<div class="asp"><h3>自訂句子</h3><div class="ch" id="cust"></div><form class="add" id="cf"><input id="ci" aria-label="新增自訂句子" placeholder="加入句庫沒有的說法"><button>加入</button></form></div>
+</section>
+<aside id="out" aria-label="綜合表現"><div id="who"><span id="wn"></span><span id="stt"></span></div><div id="sel"></div>
+<textarea id="txt" aria-label="綜合表現" placeholder="點選當天觀察到的表現，這裡會組成句子，也可以直接打字。"></textarea>
+<p class="msg" id="msg" role="status"></p><p id="last"></p>
+<div class="act"><button class="p" id="done">完成，下一位</button><button id="copy">複製</button><button id="clr">清空</button></div></aside></main>
+
+<section class="list"><div class="w"><div class="lh"><h2 id="lt">當日紀錄</h2><button id="vd" aria-pressed="true">當日全部個案</button><button id="vp" aria-pressed="false">這位個案的歷次</button><button id="ca">複製整張表</button></div>
+<table><thead><tr><th>年</th><th>個案</th><th>項目</th><th>綜合表現</th><th>操作</th></tr></thead><tbody id="tb"></tbody></table><p id="em"></p></div></section>
+
+<section class="w word" aria-labelledby="wt"><h2 id="wt">填入 Word 紀錄表</h2><p>可以一次選好幾位個案的 .docx 檔。工具會用檔名開頭的床號找到個案，再依日期把紀錄填進「綜合表現」。檔案只在這個瀏覽器裡處理，不會上傳，也不會儲存檔名裡的姓名，原檔不會被改動。</p>
+<input type="file" id="wi" multiple accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" aria-label="選擇 Word 檔，可多選">
+<p class="msg" id="wm" role="status"></p><div id="wx" hidden><p id="wn2"></p><button id="wb" style="margin-bottom:12px"></button><div id="wr"></div><div class="wa"><button class="p" id="ws"></button><button id="wc">移除全部檔案</button></div></div></section>
+
+<section class="w set"><h2 style="margin-bottom:12px">設定</h2>
+<details id="dp"><summary>個案床號與所屬排程</summary><p>填床號或代號，不要填姓名或病歷號。個案換床時，在這裡改成新床號；床位換了新個案時，請先刪除舊的再新增，避免兩個人的紀錄混在一起。A01、A02 是示範代號，可以直接改掉。</p><div id="pl"></div><form class="row" id="pf"><input id="pc" aria-label="新個案代號" placeholder="新床號或代號"><select id="pg" aria-label="排程"><option value="0">排程 1</option><option value="1">排程 2</option></select><button class="p">新增個案</button></form><p class="msg" id="pm" role="status"></p></details>
+<details><summary>每週排程</summary><p>這是預設排程，可以改成您自己的。修改後只影響還沒開始寫的紀錄。</p><div id="sc"></div></details>
+<details><summary>備份、還原與清除</summary><p>紀錄只存在這台裝置的這個瀏覽器，不會上傳，也不會同步到手機或其他電腦。清除瀏覽資料會一併刪除，請以貼回 Word 的版本為準。</p><div class="row"><button id="bc">複製備份文字</button><button id="br">用下方文字還原</button><button id="bx">清除全部資料</button></div><textarea id="bk" aria-label="備份文字" placeholder="還原時把備份文字貼在這裡"></textarea></details></section>
+<div id="toast" role="status" hidden><span id="tt"></span><button id="tu">復原</button></div>
+<script src="phrases.js"></script>
+<script src="app.js"></script></body></html>
