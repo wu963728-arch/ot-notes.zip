@@ -5,11 +5,12 @@ const IT=['執行功能訓練','感覺統合治療','心理調適功能訓練','
 const CX=[[/購物|商品|限購|排隊/,[0]],[/電影/,[1,2,5]],[/歌|音樂/,[2,6]],[/牌組/,[2]],[/色鉛筆|作品/,[4,7]],[/桌遊/,[7,5,2]],[/示範動作|手部|下肢|笨拙/,[3,8]]];
 const OP=[[/^話量多|言談鬆散|易跳題/,/話量少|少語|少與他人交談/],[/精神狀況佳/,/倦怠|打盹|閉眼/],[/情緒尚平穩/,/高昂|亢奮|興奮|浮躁|起伏/],[/互動合宜|互動適切|適切互動/,/互動少|互動較少|疏離|少與他人互動/],[/切題回應/,/不切題|無法切題|跳題/]];
 const K='ot-note-v1',iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),D=s=>{const[a,b,c]=s.split('-');return new Date(a,b-1,c)},roc=s=>{const[a,b,c]=s.split('-');return a-1911+'/'+b+'/'+c};
-const init=()=>({pts:[{id:'p1',code:'A01',g:0},{id:'p2',code:'A02',g:1}],sched:[[0,1,2,2,3],[4,5,6,7,7]],rec:{},cust:[]});
-const good=s=>s&&Array.isArray(s.pts)&&s.pts.every(p=>typeof p.id=='string'&&typeof p.code=='string'&&(p.g===0||p.g===1))&&Array.isArray(s.sched)&&s.sched.length==2&&s.sched.every(a=>Array.isArray(a)&&a.length==5&&a.every(n=>IT[n]))&&s.rec&&typeof s.rec=='object'&&Object.values(s.rec).every(r=>r&&IT[r.item]&&Array.isArray(r.sel)&&r.sel.every(x=>typeof x.t=='string')&&typeof r.text=='string')&&Array.isArray(s.cust)&&s.cust.every(x=>typeof x=='string');
+const init=()=>({pts:[{id:'p1',code:'A01',g:0},{id:'p2',code:'A02',g:1}],sched:[[0,1,2,2,3],[4,5,6,7,7]],rec:{},cust:[],ev:{},evc:{},evh:['參、個案問題','肆、復健目標與計劃']});
+const EVB=window.EVAL_BANK,ok2=a=>Array.isArray(a)&&a.every(x=>x&&typeof x.t=='string'),gev=s=>(s.ev==null||typeof s.ev=='object'&&Object.values(s.ev).every(m=>m&&typeof m=='object'&&Object.values(m).every(a=>a&&Array.isArray(a.pr)&&Array.isArray(a.go)&&a.pr.every(p=>typeof p.c=='string'&&ok2(p.it))&&a.go.every(g=>typeof g.n=='string'&&ok2(g.it)))))&&(s.evc==null||typeof s.evc=='object'&&Object.values(s.evc).every(a=>Array.isArray(a)&&a.every(x=>typeof x=='string')))&&(s.evh==null||Array.isArray(s.evh)&&s.evh.length==2&&s.evh.every(x=>typeof x=='string'));
+const good=s=>s&&gev(s)&&Array.isArray(s.pts)&&s.pts.every(p=>typeof p.id=='string'&&typeof p.code=='string'&&(p.g===0||p.g===1))&&Array.isArray(s.sched)&&s.sched.length==2&&s.sched.every(a=>Array.isArray(a)&&a.length==5&&a.every(n=>IT[n]))&&s.rec&&typeof s.rec=='object'&&Object.values(s.rec).every(r=>r&&IT[r.item]&&Array.isArray(r.sel)&&r.sel.every(x=>typeof x.t=='string')&&typeof r.text=='string')&&Array.isArray(s.cust)&&s.cust.every(x=>typeof x=='string');
 let S=init(),date=iso(new Date()),cur,view='d',open={},undo=null,tm;
 try{const x=JSON.parse(localStorage.getItem(K));if(good(x))S=x;localStorage.setItem(K+'t','1')}catch(e){$('warn').hidden=false}
-cur=S.pts[0]?.id;
+const fix=()=>{S.ev||={};S.evc||={};S.evh||=['參、個案問題','肆、復健目標與計劃']};fix();cur=S.pts[0]?.id;let mode='d';try{if(localStorage.getItem(K+'m')=='e')mode='e'}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){$('warn').hidden=false}};
 const pt=()=>S.pts.find(p=>p.id==cur),key=(i=cur,d=date)=>d+'|'+i;
 const auto=p=>{const n=D(date).getDay();return p&&n>0&&n<6?S.sched[p.g][n-1]:null};
@@ -18,12 +19,13 @@ const mut=f=>{if(!pt())return;const r=structuredClone(get());f(r);if(r.item==nul
 const clean=t=>t.replace(/^個案/,'');
 const build=s=>{if(!s.length)return'';const b=s.map((x,i)=>(i?(x.but?'，但':'，'):'')+clean(x.t)).join('');return(clean(s[0].t).includes('個案')?'':'個案')+b+'。'};
 const toast=(t,u)=>{undo=u||null;$('tt').textContent=t;$('tu').hidden=!u;$('toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,u?7000:2500)};
-const snap=()=>{const j=JSON.stringify(S),c=cur;return()=>{S=JSON.parse(j);cur=c;save();all()}};
+const snap=()=>{const j=JSON.stringify(S),c=cur;return()=>{S=JSON.parse(j);fix();cur=c;save();all()}};
 const bi=t=>{t=t.replace(/[，。、\s]|個案/g,'');const s=new Set;for(let i=0;i<t.length-1;i++)s.add(t.slice(i,i+2));return s};
 const sim=(a,b)=>{const x=bi(a),y=bi(b);let n=0;x.forEach(v=>y.has(v)&&n++);return x.size+y.size?2*n/(x.size+y.size):0};
 const hist=(id=cur)=>Object.entries(S.rec).filter(([k,r])=>k.endsWith('|'+id)&&r.text.trim()).map(([k,r])=>({d:k.split('|')[0],id,r})).sort((a,b)=>b.d.localeCompare(a.d));
 
-function top(){const t=iso(new Date()),n=D(date).getDay();$('date').value=date;$('dl').textContent=roc(date)+' 週'+WD[n]+(date==t?'':'（不是今天）')+(n%6?'':'，週末沒有預設項目');
+function top(){const t=iso(new Date()),n=D(date).getDay();$('date').value=date;$('dl').textContent=roc(date)+' 週'+WD[n]+(date==t?'':'（不是今天）')+(n%6||mode=='e'?'':'，週末沒有預設項目');
+ if(mode=='e')return etop();
  $('pts').innerHTML=S.pts.map(p=>{const r=get(p.id);return`<button class="pt ${r.done?'ok':''}" data-p="${E(p.id)}" aria-pressed="${p.id==cur}">${E(p.code)}<i>${r.done?'完':r.text?'草稿':'未寫'}</i></button>`}).join('')+'<button id="ap">＋ 個案</button>';
  const d=S.pts.filter(p=>get(p.id).done).length;$('prog').textContent=S.pts.length?`已完成 ${d} 位，共 ${S.pts.length} 位`:'還沒有個案，請先新增代號。'}
 function bank(){const it=get().item,q=$('q').value.trim(),fits=t=>$('all').checked||it==null||CX.every(([x,a])=>!x.test(t)||a.includes(it)),on=new Set(get().sel.map(x=>x.t));
@@ -99,7 +101,49 @@ $('ws').onclick=()=>dl(FS.filter(f=>f.plan.some(o=>o.on)),$('ws'));
 $('wr').onclick=e=>{const d=e.target.dataset;if(d.o)dl([FS[d.o]],e.target);if(d.q){FS.splice(+d.q,1);$('wm').textContent='';word()}};
 $('wc').onclick=()=>{seq++;FS=[];$('wm').textContent='';word()};
 $('wb').onclick=()=>{const u=snap(),m=miss(),t=Date.now();S.pts=S.pts.filter(p=>!(/^(p1|p2)$/.test(p.id)&&/^A0[12]$/.test(p.code)&&!Object.keys(S.rec).some(k=>k.endsWith('|'+p.id))));m.forEach((f,i)=>S.pts.push({id:'p'+t+i,code:f.bed,g:grp(f.L)}));FS.forEach(f=>{if(!f.id)f.id=byBed(f.bed)});if(!pt())cur=S.pts[0]?.id;save();all();toast(`已新增 ${m.length} 位個案，請到設定核對排程`,u)};
-const all=()=>{top();bank();out();list();set();word()},lite=k=>{top();out(k);list();word()};
+
+const today=()=>iso(new Date()),addD=(s,n)=>{const d=D(s);d.setDate(d.getDate()+n);return iso(d)},addM=(s,n)=>{const d=D(s),y=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);d.setDate(Math.min(y,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));return iso(d)};
+const evs=(id=cur)=>S.ev[id]||{},cev=()=>evs()[date]||{pr:[],go:[],done:false},last=(id,b)=>Object.keys(evs(id)).filter(d=>evs(id)[d].done&&(!b||d<b)).sort().pop();
+const stat=id=>{const l=last(id),t=today();if(!l)return['尚未評估','w2',null,l];const d=addM(l,2);return d<t?['逾期','x',d,l]:d<=addD(t,14)?['即將到期','w2',d,l]:['未到期','',d,l]};
+const need=id=>['尚未評估','逾期','即將到期'].includes(stat(id)[0]),txt=a=>a.pr.flatMap(p=>p.it.map(x=>x.t)).join(''),GB=k=>EVB.go.find(g=>g.k==k);
+const sugg=a=>{const c=a.pr.map(p=>p.c),t=txt(a);return EVB.go.filter(g=>g.c.some(x=>c.includes(x))||g.x&&a.pr.length&&new RegExp(g.x).test(t)).map(g=>g.k)};
+const dflt=(g,a)=>{const t=txt(a);return g.l.filter(p=>p.d||(p.x&&new RegExp(p.x).test(t)&&!(p.nx&&new RegExp(p.nx).test(t)))).map(p=>({s:p.t,t:p.t}))};
+function emut(f){if(!pt())return toast('請先新增個案床號');const a=structuredClone(cev());a.done=false;f(a);a.pr=a.pr.filter(p=>p.it.length);S.ev[cur]||={};if(a.pr.length||a.go.length)S.ev[cur][date]=a;else delete S.ev[cur][date];if(!Object.keys(S.ev[cur]).length)delete S.ev[cur];save()}
+function etop(){$('pts').innerHTML=S.pts.map(p=>{const d=evs(p.id)[date]?.done,s=stat(p.id);return`<button class="pt ${d?'ok':''}" data-p="${E(p.id)}" aria-pressed="${p.id==cur}">${E(p.code)}<i>${d?'完':s[0]=='未到期'?'':s[0]=='尚未評估'?'未評':s[0]}</i></button>`}).join('')+'<button id="ap">＋ 個案</button>';
+ const n=S.pts.filter(p=>need(p.id)),x=n.filter(p=>stat(p.id)[0]=='逾期').length;$('prog').textContent=S.pts.length?(n.length?`需要評估 ${n.length} 位`+(x?`，其中逾期 ${x} 位`:''):'目前沒有需要評估的個案'):'還沒有個案，請先新增床號。'}
+const chip=(t,on,d,extra='')=>`<button class="c l" ${d} aria-pressed="${on}">${E(t)}</button>${extra}`;
+function ebank(){const a=cev(),sel=new Set(a.pr.flatMap(p=>p.it.map(x=>p.c+'|'+x.s))),gs=new Set(a.go.flatMap(g=>g.it.map(x=>g.k+'|'+x.s))),sg=sugg(a);
+ const cus=(k,f)=>(S.evc[k]||[]).map((t,i)=>`<div class="sb">${f(t)}<button data-xc="${E(k)}" data-i="${i}" aria-label="刪除自訂句子">×</button></div>`).join('');
+ $('eb1').innerHTML=EVB.pr.map(p=>`<div class="asp"><h3>${p.c}</h3><div class="ch v">${p.l.map(t=>chip(t,sel.has(p.c+'|'+t),`data-c="${p.c}" data-s="${E(t)}"`)).join('')}${cus('p:'+p.c,t=>chip(t,sel.has(p.c+'|'+t),`data-c="${p.c}" data-s="${E(t)}"`))}</div></div>`).join('');
+ $('eb2').innerHTML=EVB.go.map(g=>{const on=a.go.some(x=>x.k==g.k);return`<div class="asp"><div class="gh"><button class="gt" data-g="${g.k}" aria-pressed="${on}">${on?'✓ ':''}${g.n}</button>${sg.includes(g.k)?'<span class="tag">建議</span>':''}</div><div class="ch v">${g.l.map(p=>chip(p.t,gs.has(g.k+'|'+p.t),`data-g="${g.k}" data-s="${E(p.t)}"`)).join('')}${cus('g:'+g.k,t=>chip(t,gs.has(g.k+'|'+t),`data-g="${g.k}" data-s="${E(t)}"`))}</div></div>`}).join('');
+ $('ecc').innerHTML='<optgroup label="個案問題的原因">'+EVB.pr.map(p=>`<option value="p:${p.c}">${p.c}</option>`).join('')+'</optgroup><optgroup label="職能治療計畫">'+EVB.go.map(g=>`<option value="g:${g.k}">${g.n}</option>`).join('')+'</optgroup>'}
+const row=(i,j,t,n,k)=>`<div class="ei"><span class="n">${n>1?j+1+'.':''}</span><textarea id="et${k}${i}-${j}" data-k="${k}" data-i="${i}" data-j="${j}" rows="2" aria-label="第 ${j+1} 句">${E(t)}</textarea><div class="sb">${j?`<button data-up="${k}" data-i="${i}" data-j="${j}" aria-label="往上移">↑</button>`:''}<button data-rm="${k}" data-i="${i}" data-j="${j}" aria-label="移除這句">×</button></div></div>`;
+function eed(){const a=cev(),p=pt();$('ewn').textContent=p?p.code:'尚未新增個案';$('ewd').textContent=p?'評估日 '+roc(date)+(a.done?'　已完成':a.pr.length||a.go.length?'　草稿':''):'';
+ const s=p?stat(cur):null,l=p&&last(cur,date);$('est').innerHTML=!p?'':a.done?`下次應於 <b>${roc(addM(date,2))}</b> 前重新評估`:l?`上次評估 ${roc(l)}，應於 <span class="${addM(l,2)<date?'x':''}">${roc(addM(l,2))}</span> 前重新評估`:'這位個案還沒有完成過評估';
+ $('eed').innerHTML=`<h3>${E(S.evh[0])}</h3>`+(a.pr.length?a.pr.map((q,i)=>`<div class="ec"><div class="eh"><b>${E(q.c)}</b>${i?`<button data-cu="p" data-i="${i}" aria-label="類別往上移">↑</button>`:''}</div>${q.it.map((x,j)=>row(i,j,x.t,q.it.length,'p')).join('')}</div>`).join(''):'<p class="em">點選左側的原因。</p>')
+ +`<h3>${E(S.evh[1])}</h3>`+(a.go.length?a.go.map((g,i)=>`<div class="ec"><div class="eh"><input id="egn${i}" data-gn="${i}" value="${E(g.n)}" list="gal" aria-label="職能治療目標">${i?`<button data-cu="g" data-i="${i}" aria-label="目標往上移">↑</button>`:''}<button data-gx="${i}" aria-label="移除目標">×</button></div>${g.it.map((x,j)=>row(i,j,x.t,g.it.length,'g')).join('')||'<p class="em">還沒有計畫，請點選左側的計畫。</p>'}</div>`).join(''):'<p class="em">點選左側的目標。</p>');
+ $('gal').innerHTML=EVB.go.flatMap(g=>[g.n,...g.al]).map(n=>`<option value="${n}">`).join('');emsg();
+ const any=a.pr.length||a.go.length;for(const i of['edn','ecp','ec1','ec2','ex'])$(i).disabled=!any;$('ec1').disabled=!a.pr.length;$('ec2').disabled=!a.go.length;$('el').disabled=!p||!Object.keys(evs()).some(d=>d<date)}
+function emsg(){const a=cev(),m=[],ks=a.go.map(g=>g.k);if(!a.pr.length&&!a.go.length)return $('emsg').textContent='';
+ for(const g of a.go)if(!g.it.some(x=>x.t.trim()))m.push(`「${g.n}」還沒有計畫。`);
+ for(const q of a.pr){const s=EVB.go.filter(g=>g.c.includes(q.c));if(s.length&&!s.some(g=>ks.includes(g.k)))m.push(`${q.c}還沒有對應的目標，可考慮「${s.map(g=>g.n).join('」或「')}」。`)}
+ const set=x=>new Set([...x.pr.flatMap(p=>p.it.map(i=>i.t.trim())),...x.go.flatMap(g=>g.it.map(i=>i.t.trim()))]),me=set(a),jac=(x,y)=>{let n=0;x.forEach(v=>y.has(v)&&n++);return n/(x.size+y.size-n||1)};
+ const l=last(cur,date);if(l&&me.size>2&&jac(me,set(evs()[l]))==1)m.push(`與上次評估（${roc(l)}）完全相同；若個案狀況有變化，請更新內容。`);
+ const o=S.pts.filter(p=>p.id!=cur).map(p=>{const d=Object.keys(evs(p.id)).sort().pop();return d&&[p.code,jac(me,set(evs(p.id)[d]))]}).filter(x=>x&&x[1]>=.85&&me.size>2);if(o.length)m.push(`與 ${o.map(x=>x[0]).join('、')} 的評估幾乎相同，請確認內容符合這位個案。`);
+ $('emsg').textContent=m.join('')}
+function esch(){const t=[...S.pts].sort((a,b)=>(stat(a.id)[2]||'0').localeCompare(stat(b.id)[2]||'0'));
+ $('etb').innerHTML=t.map(p=>{const s=stat(p.id);return`<tr><td>${E(p.code)}</td><td>${s[3]?roc(s[3]):'—'}</td><td>${s[2]?roc(s[2]):'—'}</td><td class="${s[1]}">${s[0]}</td><td><button data-go="${E(p.id)}">前往評估</button></td></tr>`}).join('')||'<tr><td colspan="5">還沒有個案。</td></tr>';
+ const h=Object.entries(evs()).sort((a,b)=>b[0].localeCompare(a[0]));$('eht').textContent=(pt()?.code||'')+' 的歷次評估';
+ $('ehb').innerHTML=h.map(([d,a])=>`<tr><td>${roc(d)}${a.done?'':'（草稿）'}</td><td>${E(a.pr.map(p=>p.c).join('、'))}</td><td>${E(a.go.map(g=>g.n).join('、'))}</td><td><button data-od="${d}">開啟</button> <button data-cd="${d}">複製</button></td></tr>`).join('');$('ehe').textContent=h.length?'':'這位個案還沒有評估。'}
+const fin=t=>{t=t.trim();return t&&!/[。！？]$/.test(t)?t+'。':t};
+function tb(h,rows){rows=rows.map(([a,b])=>[a,b.map(x=>fin(x.t)).filter(Boolean)]);const st='border:1px solid #000;padding:4px 6px;vertical-align:top';
+ return[h.join('\t')+'\n'+rows.map(([a,b])=>a+'\t'+b.map((t,j)=>(b.length>1?j+1+'. ':'')+t).join(' ')).join('\n'),
+ `<table style="border-collapse:collapse;font-family:標楷體;font-size:12pt"><tr>${h.map(x=>`<th style="${st};text-align:center">${x}</th>`).join('')}</tr>${rows.map(([a,b])=>`<tr><td style="${st}">${E(a)}</td><td style="${st}">${b.map((t,j)=>`<p style="margin:0${b.length>1?';margin-left:2em;text-indent:-2em':''}">${b.length>1?j+1+'.　':''}${E(t)}</p>`).join('')}</td></tr>`).join('')}</table>`]}
+function ecopy(a,w){const p=tb(['問題','造成問題的原因'],a.pr.map(q=>[q.c,q.it])),g=tb(['職能治療目標','職能治療計畫'],a.go.map(x=>[x.n,x.it])),H=t=>`<p style="font-family:標楷體;font-size:12pt;font-weight:bold;margin:6pt 0">${E(t)}</p>`;
+ if(w==1)return copy(...p);if(w==2)return copy(...g);copy(S.evh[0]+'\n'+p[0]+'\n\n'+S.evh[1]+'\n'+g[0],H(S.evh[0])+p[1]+H(S.evh[1])+g[1])}
+function eall(){ebank();eed();esch();$('eh0').value=S.evh[0];$('eh1').value=S.evh[1]}
+function setMode(m){mode=m;$('vday').hidden=m!='d';$('veval').hidden=m!='e';$('m1').setAttribute('aria-pressed',m=='d');$('m2').setAttribute('aria-pressed',m=='e');document.querySelector('h1').textContent=m=='e'?'個案評估':'活動紀錄';try{localStorage.setItem(K+'m',m)}catch(e){}all()}
+const all=()=>{top();bank();out();list();set();word();eall()},lite=k=>{top();out(k);list();word()};
 const marks=()=>{const on=new Set(get().sel.map(x=>x.t));document.querySelectorAll('.c').forEach(b=>b.setAttribute('aria-pressed',on.has(b.dataset.t)))};
 const LV=Object.values(P)[0]['參與程度'];
 function toggle(t){if(!pt())return toast('請先新增個案代號');mut(r=>{const i=r.sel.findIndex(x=>x.t==t),cut=x=>{r.sel=r.sel.filter(y=>y!==x);if(r.ed){const c=clean(x.t);for(const s of['，但'+c,'，'+c,c+'，',c])if(r.text.includes(s)){r.text=r.text.replace(s,'');break}}};
@@ -128,12 +172,34 @@ $('ca').onclick=()=>{const l=[...rows()].sort((a,b)=>a.d.localeCompare(b.d)),dy=
  copy([hd,...b].map(r=>r.map(c=>c.replace(/\s*\n\s*/g,' ')).join('\t')).join('\n'),`<table border="1" style="border-collapse:collapse;font-family:標楷體;font-size:12pt">${[hd,...b].map(r=>'<tr>'+r.map(c=>`<td>${E(c)}</td>`).join('')+'</tr>').join('')}</table>`)};
 $('pf').onsubmit=e=>{e.preventDefault();const c=$('pc').value.trim(),m=bad(c,-1);$('pm').textContent=m;if(m)return;const id='p'+Date.now();S.pts.push({id,code:c,g:+$('pg').value});cur=cur&&pt()?cur:id;save();$('pc').value='';all();$('pc').focus()};
 $('pl').onchange=e=>{const d=e.target.dataset;if(d.i){const c=e.target.value.trim(),m=bad(c,+d.i);$('pm').textContent=m;if(m){e.target.value=S.pts[d.i].code;return}S.pts[d.i].code=c}if(d.g)S.pts[d.g].g=+e.target.value;save();all()};
-$('pl').onclick=e=>{const i=e.target.dataset.d;if(i==null)return;const u=snap(),p=S.pts.splice(+i,1)[0];for(const k in S.rec)if(k.endsWith('|'+p.id))delete S.rec[k];if(cur==p.id)cur=S.pts[0]?.id;save();all();toast('已刪除 '+p.code+' 和這位個案的紀錄',u)};
+$('pl').onclick=e=>{const i=e.target.dataset.d;if(i==null)return;const u=snap(),p=S.pts.splice(+i,1)[0];for(const k in S.rec)if(k.endsWith('|'+p.id))delete S.rec[k];delete S.ev[p.id];if(cur==p.id)cur=S.pts[0]?.id;save();all();toast('已刪除 '+p.code+' 和這位個案的紀錄與評估',u)};
 $('sc').onchange=e=>{const w=e.target.dataset.w;S.sched[w[0]][w[1]]=+e.target.value;save();all()};
 $('bc').onclick=()=>copy(JSON.stringify(S));
-$('br').onclick=()=>{let x;try{x=JSON.parse($('bk').value)}catch(e){}if(!good(x))return toast('這段文字不是有效的備份，沒有變更任何資料');const u=snap();S=x;cur=S.pts[0]?.id;save();$('bk').value='';all();toast('已還原備份',u)};
+$('br').onclick=()=>{let x;try{x=JSON.parse($('bk').value)}catch(e){}if(!good(x))return toast('這段文字不是有效的備份，沒有變更任何資料');const u=snap();S=x;fix();cur=S.pts[0]?.id;save();$('bk').value='';all();toast('已還原備份',u)};
 $('bx').onclick=()=>{const u=snap();S=init();cur='p1';save();all();toast('已清除全部資料',u)};
+$('m1').onclick=()=>setMode('d');$('m2').onclick=()=>setMode('e');
+$('veval').onclick=e=>{const b=e.target.closest('button');if(!b||b.closest('form'))return;const d=b.dataset;
+ if(d.c&&d.s!=null){emut(a=>{let p=a.pr.find(p=>p.c==d.c);const i=p?p.it.findIndex(x=>x.s==d.s):-1;if(i>=0)p.it.splice(i,1);else{if(!p){p={c:d.c,it:[]};a.pr.push(p)}p.it.push({s:d.s,t:d.s})}});eall()}
+ else if(d.g&&d.s!=null){emut(a=>{let g=a.go.find(g=>g.k==d.g);const i=g?g.it.findIndex(x=>x.s==d.s):-1;if(i>=0)g.it.splice(i,1);else{if(!g){g={k:d.g,n:GB(d.g).n,it:[]};a.go.push(g)}g.it.push({s:d.s,t:d.s})}});eall()}
+ else if(d.g){const u=snap(),had=cev().go.find(g=>g.k==d.g);emut(a=>{if(had)a.go=a.go.filter(g=>g.k!=d.g);else a.go.push({k:d.g,n:GB(d.g).n,it:dflt(GB(d.g),a)})});eall();if(had)toast('已移除目標「'+had.n+'」',u)}
+ else if(d.xc){const u=snap();S.evc[d.xc].splice(+d.i,1);if(!S.evc[d.xc].length)delete S.evc[d.xc];save();eall();toast('已刪除自訂句子',u)}
+ else if(d.rm){emut(a=>{(d.rm=='p'?a.pr:a.go)[d.i].it.splice(+d.j,1)});eall()}
+ else if(d.up){emut(a=>{const l=(d.up=='p'?a.pr:a.go)[d.i].it,j=+d.j;[l[j-1],l[j]]=[l[j],l[j-1]]});eall()}
+ else if(d.cu){emut(a=>{const l=d.cu=='p'?a.pr:a.go,i=+d.i;[l[i-1],l[i]]=[l[i],l[i-1]]});eall()}
+ else if(d.gx){const u=snap(),n=cev().go[d.gx].n;emut(a=>a.go.splice(+d.gx,1));eall();toast('已移除目標「'+n+'」',u)}
+ else if(d.go){cur=d.go;all();$('pts').scrollIntoView()}
+ else if(d.od){date=d.od;all();$('pts').scrollIntoView()}
+ else if(d.cd)ecopy(evs()[d.cd]);
+ else if(b.id=='ecp')ecopy(cev());else if(b.id=='ec1')ecopy(cev(),1);else if(b.id=='ec2')ecopy(cev(),2);
+ else if(b.id=='ex'){const u=snap();emut(a=>{a.pr=[];a.go=[]});all();toast('已清空這次評估',u)}
+ else if(b.id=='el'){const l=Object.keys(evs()).filter(x=>x<date).sort().pop();if(!l)return;const u=snap(),c=cev().pr.length||cev().go.length;emut(a=>{const p=structuredClone(evs()[l]);a.pr=p.pr;a.go=p.go});all();toast(`已帶入 ${roc(l)} 的評估，請依這次的評估修改`,c?u:null)}
+ else if(b.id=='edn'){emut(a=>{a.done=true});const i=S.pts.findIndex(p=>p.id==cur),n=[...S.pts.slice(i+1),...S.pts.slice(0,i)].find(p=>need(p.id)&&!evs(p.id)[date]?.done);if(n){cur=n.id;toast('已完成，換下一位 '+n.code)}else toast('需要評估的個案都完成了');all()}};
+$('eed').oninput=e=>{const d=e.target.dataset;emut(a=>{if(d.gn!=null)a.go[d.gn].n=e.target.value;else (d.k=='p'?a.pr:a.go)[d.i].it[d.j].t=e.target.value});etop();ebank();emsg();esch();$('ewd').textContent='評估日 '+roc(date)+'　草稿'};
+$('eed').addEventListener('focusout',e=>{const d=e.target.dataset;if(d.k&&!e.target.value.trim()){emut(a=>(d.k=='p'?a.pr:a.go)[d.i].it.splice(+d.j,1));eall()}});
+$('ecf').onsubmit=e=>{e.preventDefault();const t=$('eci').value.trim(),k=$('ecc').value;if(!t)return;const c=t.replace(/[。]?$/,'。');S.evc[k]||=[];const inb=k[0]=='p'?EVB.pr.find(p=>p.c==k.slice(2)).l.includes(c):GB(k.slice(2)).l.some(p=>p.t==c);if(!inb&&!S.evc[k].includes(c))S.evc[k].push(c);if(!S.evc[k].length)delete S.evc[k];save();$('eci').value='';
+ emut(a=>{if(k[0]=='p'){let p=a.pr.find(p=>p.c==k.slice(2));if(!p){p={c:k.slice(2),it:[]};a.pr.push(p)}if(!p.it.some(x=>x.s==c))p.it.push({s:c,t:c})}else{const gk=k.slice(2);let g=a.go.find(g=>g.k==gk);if(!g){g={k:gk,n:GB(gk).n,it:[]};a.go.push(g)}if(!g.it.some(x=>x.s==c))g.it.push({s:c,t:c})}});eall()};
+$('eh0').onchange=$('eh1').onchange=()=>{S.evh=[$('eh0').value.trim()||'參、個案問題',$('eh1').value.trim()||'肆、復健目標與計劃'];save();eall()};
 $('tu').onclick=()=>{undo?.();$('toast').hidden=true};
 document.addEventListener('visibilitychange',top);
-all();
+setMode(mode);
 }

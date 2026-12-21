@@ -5,10 +5,12 @@
 <title>OT 活動紀錄小幫手</title>
 <link rel="stylesheet" href="style.css"></head><body>
 <header><div class="w"><h1>活動紀錄</h1><div class="day"><button id="prev" aria-label="前一個工作日">‹</button><input type="date" id="date" aria-label="紀錄日期"><button id="next" aria-label="下一個工作日">›</button><button id="today">今天</button><span id="dl"></span></div></div></header>
+<nav class="w tabs" aria-label="功能"><button id="m1" aria-pressed="true">每日紀錄</button><button id="m2" aria-pressed="false">個案評估</button></nav>
 <div id="warn" hidden><div class="w">這個瀏覽器無法儲存資料，關閉頁面後內容會消失。請寫完就複製。</div></div>
 
 <div class="w"><div class="pts" id="pts" role="group" aria-label="個案"></div><p id="prog"></p></div>
 
+<div id="vday">
 <main class="w main"><section aria-label="點選表現">
 <div class="tool"><label>訓練項目<select id="item"></select></label><label>搜尋句子<input id="q" type="search" placeholder="例如：倦怠"></label></div>
 <label style="display:flex;gap:8px;align-items:center;min-height:44px;font-size:14px"><input type="checkbox" id="all" style="width:20px;min-height:20px">也顯示其他項目專用的句子（購物、電影、點歌等）</label>
@@ -27,8 +29,25 @@
 <input type="file" id="wi" multiple accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" aria-label="選擇 Word 檔，可多選">
 <p class="msg" id="wm" role="status"></p><div id="wx" hidden><p id="wn2"></p><button id="wb" style="margin-bottom:12px"></button><div id="wr"></div><div class="wa"><button class="p" id="ws"></button><button id="wc">移除全部檔案</button></div></div></section>
 
+</div>
+<div id="veval" hidden>
+<main class="w main"><section aria-label="點選評估內容">
+<p style="margin:0 0 8px"><a id="jump" href="#eo">跳到評估結果 ↓</a></p>
+<h2>參、個案問題</h2><p class="em">點選依實際評估觀察到的原因，問題類別會自動帶出。</p><div id="eb1"></div>
+<h2 style="margin-top:24px">肆、復健目標與計劃</h2><p class="em">標示「建議」的目標是依已選的問題推薦，是否採用由您決定。點目標會帶出常搭配的計畫。</p><div id="eb2"></div>
+<form class="cf2" id="ecf"><select id="ecc" aria-label="加到哪一類"></select><input id="eci" aria-label="自訂句子" placeholder="加入句庫沒有的原因或計畫"><button>加入</button></form>
+<p class="em">自訂句子只存在這台裝置的瀏覽器，不會放上公開網站。個案特有的經歷請用自訂句子或直接在右側修改。</p>
+</section>
+<aside id="eo" aria-label="評估結果"><div id="who" style="display:flex;justify-content:space-between;gap:8px;font-weight:500"><span id="ewn"></span><span id="ewd"></span></div><p id="est"></p><div id="eed"></div>
+<datalist id="gal"></datalist><p class="msg" id="emsg" role="status"></p>
+<div class="ea"><button class="p" id="edn">完成評估，下一位</button><button id="ecp">複製兩張表</button><button id="el">帶入上次評估</button><button id="ec1">只複製問題表</button><button id="ec2">只複製目標表</button><button id="ex" style="grid-column:1/-1">清空這次評估</button></div></aside></main>
+<section class="list"><div class="w"><div class="lh"><h2>評估時程</h2></div><p class="em" style="margin-bottom:12px">每兩個月重新評估。按「完成評估」後才會更新下次到期日。</p>
+<table class="stack"><thead><tr><th>床號</th><th>上次評估</th><th>下次到期</th><th>狀態</th><th>操作</th></tr></thead><tbody id="etb"></tbody></table>
+<div class="lh" style="margin-top:32px"><h2 id="eht">歷次評估</h2></div><table class="stack"><thead><tr><th>日期</th><th>問題</th><th>目標</th><th>操作</th></tr></thead><tbody id="ehb"></tbody></table><p id="ehe" class="em"></p></div></section>
+</div>
 <section class="w set"><h2 style="margin-bottom:12px">設定</h2>
 <details id="dp"><summary>個案床號與所屬排程</summary><p>填床號或代號，不要填姓名或病歷號。個案換床時，在這裡改成新床號；床位換了新個案時，請先刪除舊的再新增，避免兩個人的紀錄混在一起。A01、A02 是示範代號，可以直接改掉。</p><div id="pl"></div><form class="row" id="pf"><input id="pc" aria-label="新個案代號" placeholder="新床號或代號"><select id="pg" aria-label="排程"><option value="0">排程 1</option><option value="1">排程 2</option></select><button class="p">新增個案</button></form><p class="msg" id="pm" role="status"></p></details>
+<details><summary>評估表的段落標題</summary><p>複製兩張表時使用的標題，請改成和您的評估表一致。</p><div class="row"><input id="eh0" aria-label="問題表標題"><input id="eh1" aria-label="目標表標題"></div></details>
 <details><summary>每週排程</summary><p>這是預設排程，可以改成您自己的。修改後只影響還沒開始寫的紀錄。</p><div id="sc"></div></details>
 <details><summary>備份、還原與清除</summary><p>紀錄只存在這台裝置的這個瀏覽器，不會上傳，也不會同步到手機或其他電腦。清除瀏覽資料會一併刪除，請以貼回 Word 的版本為準。</p><div class="row"><button id="bc">複製備份文字</button><button id="br">用下方文字還原</button><button id="bx">清除全部資料</button></div><textarea id="bk" aria-label="備份文字" placeholder="還原時把備份文字貼在這裡"></textarea></details></section>
 <div id="toast" role="status" hidden><span id="tt"></span><button id="tu">復原</button></div>
