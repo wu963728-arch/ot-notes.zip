@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <title>OT 活動紀錄小幫手</title>
 <link rel="stylesheet" href="style.css"></head><body>
-<header><div class="w"><h1>活動紀錄</h1><div class="day"><button id="prev" aria-label="前一個工作日">‹</button><input type="date" id="date" aria-label="紀錄日期"><button id="next" aria-label="下一個工作日">›</button><button id="today">今天</button><span id="dl"></span></div></div></header>
+<header><div class="w"><h1>活動紀錄</h1><div class="day"><button id="prev" aria-label="前一個工作日">‹</button><input type="date" id="date" aria-label="紀錄日期"><button id="next" aria-label="下一個工作日">›</button><button id="today">今天</button><span class="seg" id="seg" role="group" aria-label="時段"><button id="sam" aria-pressed="true">上午</button><button id="spm" aria-pressed="false">下午</button></span><span id="dl"></span></div></div></header>
 <nav class="w tabs" aria-label="功能"><button id="m1" aria-pressed="true">每日紀錄</button><button id="m2" aria-pressed="false">個案評估</button></nav>
 <div id="warn" hidden><div class="w">這個瀏覽器無法儲存資料，關閉頁面後內容會消失。請寫完就複製。</div></div>
 
@@ -22,10 +22,12 @@
 <p class="msg" id="msg" role="status"></p><p id="last"></p>
 <div class="act"><button class="p" id="done">完成，下一位</button><button id="copy">複製</button><button id="clr">清空</button></div></aside></main>
 
-<section class="list"><div class="w"><div class="lh"><h2 id="lt">當日紀錄</h2><button id="vd" aria-pressed="true">當日全部個案</button><button id="vp" aria-pressed="false">這位個案的歷次</button><button id="ca">複製整張表</button></div>
-<table><thead><tr><th>年</th><th>個案</th><th>項目</th><th>綜合表現</th><th>操作</th></tr></thead><tbody id="tb"></tbody></table><p id="em"></p></div></section>
+<section class="list"><div class="w"><div class="lh"><h2 id="lt">當日紀錄</h2><span class="seg" id="lseg" role="group" aria-label="篩選時段"><button data-lf="all" aria-pressed="true">全部</button><button data-lf="am" aria-pressed="false">上午</button><button data-lf="pm" aria-pressed="false">下午</button></span><button id="vd" aria-pressed="true">當日全部個案</button><button id="vp" aria-pressed="false">這位個案的歷次</button><button id="ca">複製整張表</button></div>
+<table id="tl"><thead><tr><th>年</th><th>時段</th><th>個案</th><th>項目</th><th>綜合表現</th><th>操作</th></tr></thead><tbody id="tb"></tbody></table><p id="em"></p></div></section>
 
-<section class="w word" aria-labelledby="wt"><h2 id="wt">填入 Word 紀錄表</h2><p>可以一次選好幾位個案的 .docx 檔。工具會用檔名開頭的床號找到個案，再依日期把紀錄填進「綜合表現」。檔案只在這個瀏覽器裡處理，不會上傳，也不會儲存檔名裡的姓名，原檔不會被改動。</p>
+<section class="w word" aria-labelledby="wt"><h2 id="wt">填入 Word 紀錄表</h2><p>工具會用檔名開頭的床號找到個案，再依日期和上午、下午把紀錄填進「綜合表現」。檔案只在這台電腦的瀏覽器裡處理，不會上傳，也不會儲存檔名裡的姓名。</p>
+<div class="aw" id="aw" aria-live="polite"></div>
+<h3 class="sub">手動方式：選擇檔案，下載填好的版本</h3><p class="em">不能自動寫入時使用，或用來處理自動寫入跳過的紀錄。原檔不會被改動。</p>
 <input type="file" id="wi" multiple accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" aria-label="選擇 Word 檔，可多選">
 <p class="msg" id="wm" role="status"></p><div id="wx" hidden><p id="wn2"></p><button id="wb" style="margin-bottom:12px"></button><div id="wr"></div><div class="wa"><button class="p" id="ws"></button><button id="wc">移除全部檔案</button></div></div></section>
 
@@ -42,13 +44,13 @@
 <datalist id="gal"></datalist><p class="msg" id="emsg" role="status"></p>
 <div class="ea"><button class="p" id="edn">完成評估，下一位</button><button id="ecp">複製兩張表</button><button id="el">帶入上次評估</button><button id="ec1">只複製問題表</button><button id="ec2">只複製目標表</button><button id="ex" style="grid-column:1/-1">清空這次評估</button></div></aside></main>
 <section class="list"><div class="w"><div class="lh"><h2>評估時程</h2></div><p class="em" style="margin-bottom:12px">每兩個月重新評估。按「完成評估」後才會更新下次到期日。</p>
-<table class="stack"><thead><tr><th>床號</th><th>上次評估</th><th>下次到期</th><th>狀態</th><th>操作</th></tr></thead><tbody id="etb"></tbody></table>
-<div class="lh" style="margin-top:32px"><h2 id="eht">歷次評估</h2></div><table class="stack"><thead><tr><th>日期</th><th>問題</th><th>目標</th><th>操作</th></tr></thead><tbody id="ehb"></tbody></table><p id="ehe" class="em"></p></div></section>
+<div class="scroll"><table class="stack"><thead><tr><th>床號</th><th>上次評估</th><th>下次到期</th><th>狀態</th><th>操作</th></tr></thead><tbody id="etb"></tbody></table></div>
+<div class="lh" style="margin-top:32px"><h2 id="eht">歷次評估</h2></div><div class="scroll"><table class="stack"><thead><tr><th>日期</th><th>問題</th><th>目標</th><th>操作</th></tr></thead><tbody id="ehb"></tbody></table></div><p id="ehe" class="em"></p></div></section>
 </div>
 <section class="w set"><h2 style="margin-bottom:12px">設定</h2>
-<details id="dp"><summary>個案床號與所屬排程</summary><p>填床號或代號，不要填姓名或病歷號。個案換床時，在這裡改成新床號；床位換了新個案時，請先刪除舊的再新增，避免兩個人的紀錄混在一起。A01、A02 是示範代號，可以直接改掉。</p><div id="pl"></div><form class="row" id="pf"><input id="pc" aria-label="新個案代號" placeholder="新床號或代號"><select id="pg" aria-label="排程"><option value="0">排程 1</option><option value="1">排程 2</option></select><button class="p">新增個案</button></form><p class="msg" id="pm" role="status"></p></details>
+<details id="dp"><summary>個案床號</summary><p>填床號或代號，不要填姓名或病歷號。個案換床時，在這裡改成新床號；床位換了新個案時，請先刪除舊的再新增，避免兩個人的紀錄混在一起。A01、A02 是示範代號，可以直接改掉。</p><div id="pl"></div><form class="row" id="pf"><input id="pc" aria-label="新個案代號" placeholder="新床號或代號"><button class="p">新增個案</button></form><p class="msg" id="pm" role="status"></p></details>
 <details><summary>評估表的段落標題</summary><p>複製兩張表時使用的標題，請改成和您的評估表一致。</p><div class="row"><input id="eh0" aria-label="問題表標題"><input id="eh1" aria-label="目標表標題"></div></details>
-<details><summary>每週排程</summary><p>這是預設排程，可以改成您自己的。修改後只影響還沒開始寫的紀錄。</p><div id="sc"></div></details>
+<details><summary>每週排程</summary><p>上午、下午各一組，所有個案共用。這是預設排程，可以改成您自己的。修改後只影響還沒開始寫的紀錄。</p><div id="sc"></div></details>
 <details><summary>備份、還原與清除</summary><p>紀錄只存在這台裝置的這個瀏覽器，不會上傳，也不會同步到手機或其他電腦。清除瀏覽資料會一併刪除，請以貼回 Word 的版本為準。</p><div class="row"><button id="bc">複製備份文字</button><button id="br">用下方文字還原</button><button id="bx">清除全部資料</button></div><textarea id="bk" aria-label="備份文字" placeholder="還原時把備份文字貼在這裡"></textarea></details></section>
 <div id="toast" role="status" hidden><span id="tt"></span><button id="tu">復原</button></div>
 <script src="phrases.js"></script>

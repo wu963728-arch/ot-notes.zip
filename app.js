@@ -7,27 +7,27 @@ const OP=[[/^話量多|言談鬆散|易跳題/,/話量少|少語|少與他人交
 const K='ot-note-v1',iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),D=s=>{const[a,b,c]=s.split('-');return new Date(a,b-1,c)},roc=s=>{const[a,b,c]=s.split('-');return a-1911+'/'+b+'/'+c};
 const init=()=>({pts:[{id:'p1',code:'A01',g:0},{id:'p2',code:'A02',g:1}],sched:[[0,1,2,2,3],[4,5,6,7,7]],rec:{},cust:[],ev:{},evc:{},evh:['參、個案問題','肆、復健目標與計劃']});
 const EVB=window.EVAL_BANK,ok2=a=>Array.isArray(a)&&a.every(x=>x&&typeof x.t=='string'),gev=s=>(s.ev==null||typeof s.ev=='object'&&Object.values(s.ev).every(m=>m&&typeof m=='object'&&Object.values(m).every(a=>a&&Array.isArray(a.pr)&&Array.isArray(a.go)&&a.pr.every(p=>typeof p.c=='string'&&ok2(p.it))&&a.go.every(g=>typeof g.n=='string'&&ok2(g.it)))))&&(s.evc==null||typeof s.evc=='object'&&Object.values(s.evc).every(a=>Array.isArray(a)&&a.every(x=>typeof x=='string')))&&(s.evh==null||Array.isArray(s.evh)&&s.evh.length==2&&s.evh.every(x=>typeof x=='string'));
-const good=s=>s&&gev(s)&&Array.isArray(s.pts)&&s.pts.every(p=>typeof p.id=='string'&&typeof p.code=='string'&&(p.g===0||p.g===1))&&Array.isArray(s.sched)&&s.sched.length==2&&s.sched.every(a=>Array.isArray(a)&&a.length==5&&a.every(n=>IT[n]))&&s.rec&&typeof s.rec=='object'&&Object.values(s.rec).every(r=>r&&IT[r.item]&&Array.isArray(r.sel)&&r.sel.every(x=>typeof x.t=='string')&&typeof r.text=='string')&&Array.isArray(s.cust)&&s.cust.every(x=>typeof x=='string');
+const good=s=>s&&gev(s)&&(s.wl==null||typeof s.wl=='object'&&Object.values(s.wl).every(x=>typeof x=='string'))&&Array.isArray(s.pts)&&s.pts.every(p=>typeof p.id=='string'&&typeof p.code=='string'&&(p.g===0||p.g===1))&&Array.isArray(s.sched)&&s.sched.length==2&&s.sched.every(a=>Array.isArray(a)&&a.length==5&&a.every(n=>IT[n]))&&s.rec&&typeof s.rec=='object'&&Object.values(s.rec).every(r=>r&&IT[r.item]&&Array.isArray(r.sel)&&r.sel.every(x=>typeof x.t=='string')&&typeof r.text=='string')&&Array.isArray(s.cust)&&s.cust.every(x=>typeof x=='string');
 let S=init(),date=iso(new Date()),cur,view='d',open={},undo=null,tm;
 try{const x=JSON.parse(localStorage.getItem(K));if(good(x))S=x;localStorage.setItem(K+'t','1')}catch(e){$('warn').hidden=false}
-const fix=()=>{S.ev||={};S.evc||={};S.evh||=['參、個案問題','肆、復健目標與計劃']};fix();cur=S.pts[0]?.id;let mode='d';try{if(localStorage.getItem(K+'m')=='e')mode='e'}catch(e){}
+let mig=0,lf='all';const fix=()=>{S.ev||={};S.wl||={};S.evc||={};S.evh||=['參、個案問題','肆、復健目標與計劃'];for(const k of Object.keys(S.rec)){const a=k.split('|');if(a.length==2){const n=a[0]+'|am|'+a[1];if(!S.rec[n]){S.rec[n]=S.rec[k];mig++}delete S.rec[k]}}};fix();const nowm=new Date();let slot=nowm.getHours()*60+nowm.getMinutes()<750?'am':'pm';const SL={am:'上午',pm:'下午'},SI=s=>s=='am'?0:1;cur=S.pts[0]?.id;let mode='d';try{if(localStorage.getItem(K+'m')=='e')mode='e'}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){$('warn').hidden=false}};
-const pt=()=>S.pts.find(p=>p.id==cur),key=(i=cur,d=date)=>d+'|'+i;
-const auto=p=>{const n=D(date).getDay();return p&&n>0&&n<6?S.sched[p.g][n-1]:null};
-const get=(i=cur)=>S.rec[key(i)]||{item:auto(S.pts.find(p=>p.id==i)),sel:[],text:'',ed:false,done:false};
-const mut=f=>{if(!pt())return;const r=structuredClone(get());f(r);if(r.item==null)r.item=S.sched[pt().g][0];if(!r.text.trim())r.done=false;if(r.sel.length||r.text||S.rec[key()]||r.pick)S.rec[key()]=r;save()};
+const pt=()=>S.pts.find(p=>p.id==cur),key=(i=cur,d=date,s=slot)=>d+'|'+s+'|'+i;
+const auto=(p,s=slot)=>{const n=D(date).getDay();return p&&n>0&&n<6?S.sched[SI(s)][n-1]:null};
+const get=(i=cur,s=slot)=>S.rec[key(i,date,s)]||{item:auto(S.pts.find(p=>p.id==i),s),sel:[],text:'',ed:false,done:false};
+const mut=f=>{if(!pt())return;const r=structuredClone(get());f(r);if(r.item==null)r.item=S.sched[SI(slot)][0];if(!r.text.trim())r.done=false;if(r.sel.length||r.text||S.rec[key()]||r.pick)S.rec[key()]=r;save()};
 const clean=t=>t.replace(/^個案/,'');
 const build=s=>{if(!s.length)return'';const b=s.map((x,i)=>(i?(x.but?'，但':'，'):'')+clean(x.t)).join('');return(clean(s[0].t).includes('個案')?'':'個案')+b+'。'};
 const toast=(t,u)=>{undo=u||null;$('tt').textContent=t;$('tu').hidden=!u;$('toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,u?7000:2500)};
 const snap=()=>{const j=JSON.stringify(S),c=cur;return()=>{S=JSON.parse(j);fix();cur=c;save();all()}};
 const bi=t=>{t=t.replace(/[，。、\s]|個案/g,'');const s=new Set;for(let i=0;i<t.length-1;i++)s.add(t.slice(i,i+2));return s};
 const sim=(a,b)=>{const x=bi(a),y=bi(b);let n=0;x.forEach(v=>y.has(v)&&n++);return x.size+y.size?2*n/(x.size+y.size):0};
-const hist=(id=cur)=>Object.entries(S.rec).filter(([k,r])=>k.endsWith('|'+id)&&r.text.trim()).map(([k,r])=>({d:k.split('|')[0],id,r})).sort((a,b)=>b.d.localeCompare(a.d));
+const hist=(id=cur)=>Object.entries(S.rec).filter(([k,r])=>k.endsWith('|'+id)&&r.text.trim()).map(([k,r])=>({d:k.split('|')[0],s:k.split('|')[1],id,r})).sort((a,b)=>b.d.localeCompare(a.d)||b.s.localeCompare(a.s));
 
-function top(){const t=iso(new Date()),n=D(date).getDay();$('date').value=date;$('dl').textContent=roc(date)+' 週'+WD[n]+(date==t?'':'（不是今天）')+(n%6||mode=='e'?'':'，週末沒有預設項目');
+function top(){const t=iso(new Date()),n=D(date).getDay();$('date').value=date;$('dl').textContent=roc(date)+' 週'+WD[n]+(mode=='e'?'':' '+SL[slot])+(date==t?'':'（不是今天）')+(n%6||mode=='e'?'':'，週末沒有預設項目');$('seg').hidden=mode=='e';$('sam').setAttribute('aria-pressed',slot=='am');$('spm').setAttribute('aria-pressed',slot=='pm');
  if(mode=='e')return etop();
  $('pts').innerHTML=S.pts.map(p=>{const r=get(p.id);return`<button class="pt ${r.done?'ok':''}" data-p="${E(p.id)}" aria-pressed="${p.id==cur}">${E(p.code)}<i>${r.done?'完':r.text?'草稿':'未寫'}</i></button>`}).join('')+'<button id="ap">＋ 個案</button>';
- const d=S.pts.filter(p=>get(p.id).done).length;$('prog').textContent=S.pts.length?`已完成 ${d} 位，共 ${S.pts.length} 位`:'還沒有個案，請先新增代號。'}
+ const c=s=>S.pts.filter(p=>get(p.id,s).done).length;$('prog').textContent=S.pts.length?`${SL[slot]}已完成 ${c(slot)} 位，共 ${S.pts.length} 位（${SL[slot=='am'?'pm':'am']}已完成 ${c(slot=='am'?'pm':'am')} 位）`:'還沒有個案，請先新增代號。'}
 function bank(){const it=get().item,q=$('q').value.trim(),fits=t=>$('all').checked||it==null||CX.every(([x,a])=>!x.test(t)||a.includes(it)),on=new Set(get().sel.map(x=>x.t));
  const chip=t=>`<button class="c" data-t="${E(t)}" aria-pressed="${on.has(t)}">${E(t)}</button>`;
  const h=Object.entries(P).map(([a,g])=>{const s=Object.entries(g).map(([b,l])=>{l=l.filter(t=>on.has(t)||(q?t.includes(q)||b.includes(q):fits(t)));if(!l.length)return'';const k=a+b,f=q||open[k]?l:l.filter((t,i)=>i<5||on.has(t)),m=l.length-f.length;return`<div class="st"><b>${E(b)}</b><div class="ch">${f.map(chip).join('')}${m?`<button class="more" data-k="${E(k)}">還有 ${m} 句</button>`:''}</div></div>`}).join('');return s&&`<div class="asp"><h3>${E(a)}</h3>${s}</div>`}).join('');
@@ -39,22 +39,22 @@ function out(keep){const p=pt(),r=get();$('item').innerHTML=(r.item==null?'<opti
  if(!keep)$('txt').value=r.text;
  const m=[],o=OP.find(([a,b])=>r.sel.some(x=>a.test(x.t)&&!b.test(x.t))&&r.sel.some(x=>b.test(x.t)));if(o)m.push('選到的句子可能互相矛盾，請再看一次。');
  const h=hist().filter(x=>x.d<date),c=r.text.trim()&&h.slice(0,5).map(x=>[sim(r.text,x.r.text),x.d]).sort((a,b)=>b[0]-a[0])[0];if(c&&c[0]>=.8)m.push(`與 ${roc(c[1])} 的紀錄很相近，請確認寫的是當天的觀察。`);
- $('msg').textContent=m.join('');$('last').textContent=h[0]?`上次 ${roc(h[0].d)}：${h[0].r.text}`:'';
+ $('msg').textContent=m.join('');$('last').textContent=h[0]?`上次 ${roc(h[0].d)} ${SL[h[0].s]}：${h[0].r.text}`:'';
  for(const i of['done','copy','clr'])$(i).disabled=!r.text.trim()&&!(i=='clr'&&r.sel.length);for(const i of['txt','item'])$(i).disabled=!p}
-const rows=()=>view=='d'?S.pts.filter(p=>get(p.id).text.trim()).map(p=>({d:date,id:p.id,r:get(p.id)})):hist();
-function list(){const l=rows();$('lt').textContent=view=='d'?roc(date)+' 的紀錄':(pt()?.code||'')+' 的歷次紀錄';$('vd').setAttribute('aria-pressed',view=='d');$('vp').setAttribute('aria-pressed',view=='p');$('ca').disabled=!l.length;
- $('tb').innerHTML=l.map((x,i)=>`<tr><td>${roc(x.d)}</td><td>${E(S.pts.find(p=>p.id==x.id)?.code||'')}</td><td>${IT[x.r.item]}</td><td>${E(x.r.text)}${x.r.done?'':'（草稿）'}</td><td><button data-c="${i}">複製</button> <button data-e="${i}">修改</button></td></tr>`).join('');$('em').textContent=l.length?'':'還沒有紀錄。寫好的內容會列在這裡。'}
-function set(){$('pl').innerHTML=S.pts.map((p,i)=>`<div class="row"><input id="code${i}" data-i="${i}" value="${E(p.code)}" aria-label="代號"><select data-g="${i}" aria-label="${E(p.code)} 的排程"><option value="0">排程 1</option><option value="1" ${p.g?'selected':''}>排程 2</option></select><button data-d="${i}">刪除</button></div>`).join('');
- $('sc').innerHTML=S.sched.map((a,g)=>`<b>排程 ${g+1}</b><div class="wk">${a.map((v,d)=>`<label>週${WD[d+1]}<select id="w${g}${d}" data-w="${g}${d}">${IT.map((t,i)=>`<option value="${i}" ${i==v?'selected':''}>${t}</option>`).join('')}</select></label>`).join('')}</div>`).join('')}
+const rows=()=>view=='d'?['am','pm'].flatMap(s=>S.pts.map(p=>({d:date,s,id:p.id,r:get(p.id,s)}))).filter(x=>x.r.text.trim()).filter(x=>lf=='all'||x.s==lf):hist().filter(x=>lf=='all'||x.s==lf);
+function list(){const l=rows();const sl=lf=='all'?'':SL[lf];$('lt').textContent=view=='d'?roc(date)+' '+sl+'的紀錄':(pt()?.code||'')+' '+sl+'的歷次紀錄';document.querySelectorAll('#lseg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lf==lf));$('ca').textContent=lf=='all'?'複製整張表':'複製'+sl+'的表';$('vd').setAttribute('aria-pressed',view=='d');$('vp').setAttribute('aria-pressed',view=='p');$('ca').disabled=!l.length;
+ $('tb').innerHTML=l.map((x,i)=>`<tr><td>${roc(x.d)}</td><td>${SL[x.s]}</td><td>${E(S.pts.find(p=>p.id==x.id)?.code||'')}</td><td>${IT[x.r.item]}</td><td>${E(x.r.text)}${x.r.done?'':'（草稿）'}</td><td><button data-c="${i}">複製</button> <button data-e="${i}">修改</button></td></tr>`).join('');$('em').textContent=l.length?'':'還沒有紀錄。寫好的內容會列在這裡。'}
+function set(){$('pl').innerHTML=S.pts.map((p,i)=>`<div class="row"><input id="code${i}" data-i="${i}" value="${E(p.code)}" aria-label="代號"><button data-d="${i}">刪除</button></div>`).join('');
+ $('sc').innerHTML=S.sched.map((a,g)=>`<b>${['上午','下午'][g]}</b><div class="wk">${a.map((v,d)=>`<label>週${WD[d+1]}<select id="w${g}${d}" data-w="${g}${d}">${IT.map((t,i)=>`<option value="${i}" ${i==v?'selected':''}>${t}</option>`).join('')}</select></label>`).join('')}</div>`).join('')}
 
 const NS='*',tag=(e,n)=>[...e.getElementsByTagNameNS(NS,n)],kid=(e,n)=>[...e.children].filter(c=>c.localName==n),sq=t=>t.normalize('NFKC').replace(/\s/g,'');
 const tx=e=>tag(e,'t').map(t=>t.textContent).join(''),num=(e,n)=>{const x=e&&kid(e,n)[0];return x?+x.getAttributeNS(x.namespaceURI,'val')||0:0};
 const tcs=e=>[...e.children].flatMap(c=>c.localName=='tc'?[c]:['sdt','sdtContent','ins'].includes(c.localName)?tcs(c):[]);
 const pd=t=>{t=sq(t);let m=t.match(/^(\d{2,4})[.\/\-年](\d{1,2})[.\/\-月](\d{1,2})/);if(m)return{y:+m[1]<1911?+m[1]+1911:+m[1],m:+m[2],d:+m[3]};m=t.match(/^(\d{1,2})[.\/\-月](\d{1,2})/);return m?{y:0,m:+m[1],d:+m[2]}:null};
-function scan(x){const L=[];let sets=null,last=null;for(const tr of tag(x,'tr')){let g=num(kid(tr,'trPr')[0],'gridBefore');const c=tcs(tr).map(e=>{const pr=kid(e,'tcPr')[0],o={e,g,t:sq(tx(e)),vm:pr&&kid(pr,'vMerge')[0]};g+=num(pr,'gridSpan')||1;return o});
+function scan(x){const L=[];let sets=null,last=null;const tb=e=>{while(e&&e.localName!='tbl')e=e.parentNode;return e};for(const tr of tag(x,'tr')){let g=num(kid(tr,'trPr')[0],'gridBefore');const c=tcs(tr).map(e=>{const pr=kid(e,'tcPr')[0],o={e,g,t:sq(tx(e)),vm:pr&&kid(pr,'vMerge')[0]};g+=num(pr,'gridSpan')||1;return o});
  const h=c.filter(o=>/^綜合表現/.test(o.t)&&o.t.length<14);if(h.length){sets=h.map(p=>{const b=c.filter(o=>o.g<p.g).reverse();return{p:p.g,i:b.find(o=>/項目/.test(o.t)&&o.t.length<10)?.g,d:b.find(o=>/^(年|日期|月|時間)/.test(o.t)&&o.t.length<10)?.g}});continue}
  const at=n=>c.find(o=>o.g==n);for(const s of sets||(c.length>2&&pd(c[0].t)?[{d:c[0].g,i:c[1].g,p:c[2].g}]:[])){const d=at(s.d),i=at(s.i),p=at(s.p);if(!d||!p)continue;let dt=pd(d.t);if(dt)last=dt;else if(d.vm&&d.vm.getAttributeNS(d.vm.namespaceURI,'val')!='restart'&&!d.t)dt=last;
- L.push({d,i,p,dt,it:i?i.t:'',tx:p.t,full:p.t||tag(p.e,'drawing').length||tag(p.e,'pict').length})}}return L}
+ L.push({d,i,p,dt,si:sets&&sets.length>1?sets.indexOf(s):null,tb:tb(tr),it:i?i.t:'',tx:p.t,full:p.t||tag(p.e,'drawing').length||tag(p.e,'pict').length})}}if(L.every(l=>l.si==null)){const t=[...new Set(L.map(l=>l.tb))];if(t.length==2)L.forEach(l=>l.si=t.indexOf(l.tb))}return L}
 function put(L,c,k,text){const e=c.e,x=e.ownerDocument,W=e.namespaceURI,q=e.prefix?e.prefix+':':'',mk=n=>x.createElementNS(W,q+n),ps=tag(e,'p'),p=ps[0];if(!p)return false;
  const own=tag(e,'r').find(r=>kid(r,'rPr')[0]),near=L.filter(l=>l[k]&&l[k].t&&l[k]!=c).flatMap(l=>tag(l[k].e,'r')).find(r=>tx(r).trim()&&kid(r,'rPr')[0]),pp=kid(p,'pPr')[0],mark=pp&&kid(pp,'rPr')[0];
  let rp=own?kid(own,'rPr')[0]:near?kid(near,'rPr')[0]:mark;rp=rp&&rp.cloneNode(true);if(rp)for(const b of[...rp.children])if(['ins','del','moveFrom','moveTo','rPrChange'].includes(b.localName))b.remove();
@@ -65,9 +65,9 @@ let FS=[],seq=0;
 const cn=t=>t.normalize('NFKC').toUpperCase().replace(/[床號]/g,'').trim(),bed=n=>(n.normalize('NFKC').toUpperCase().match(/[A-Z0-9]+(?:-[A-Z0-9]+)*/)||[''])[0];
 const byBed=b=>{const m=b?S.pts.filter(p=>cn(p.code)==b):[];return m.length==1?m[0].id:''};
 const grp=L=>{const c=g=>L.filter(l=>S.sched[g].some(i=>IT[i]==l.it)).length;return c(1)>c(0)?1:0};
-function plan(f,dup){const L=f.L,used=new Set,ld=L.reduce((a,l,i)=>l.dt?i:a,-1);return hist(f.id).reverse().map(({d,r})=>{const[y,m,dd]=d.split('-').map(Number),it=IT[r.item],k=f.id+d+r.text+it,c=L.map((l,i)=>({l,i})).filter(({l,i})=>!used.has(i)&&l.dt&&(!l.dt.y||l.dt.y==y)&&l.dt.m==m&&l.dt.d==dd);
- let h=c.find(({l})=>l.it==it)||c.find(({l})=>!l.it)||c[0];const o={d,r,it,k,ok:true,on:r.done,n:[]};
- if(!h){const i=L.findIndex((l,i)=>i>ld&&!used.has(i)&&!l.d.t&&!l.dt&&!l.it&&!l.full);if(i<0)return{...o,ok:false,on:false,n:['表格裡找不到這一天，也沒有空白列']};h={l:L[i],i};o.nw=true;if(dup)o.on=false;o.n.push('表格沒有印這一天，會填在下一個空白列')}
+function plan(f,dup){const L=f.L,used=new Set,ld=L.reduce((a,l,i)=>l.dt?i:a,-1);return hist(f.id).reverse().map(({d,s,r})=>{const x=SI(s),sl=l=>l.si==null||l.si==x;const[y,m,dd]=d.split('-').map(Number),it=IT[r.item],k=f.id+d+s+r.text+it,c=L.map((l,i)=>({l,i})).filter(({l,i})=>!used.has(i)&&l.dt&&(!l.dt.y||l.dt.y==y)&&l.dt.m==m&&l.dt.d==dd);
+ let h=c.find(({l})=>l.it==it&&sl(l))||c.find(({l})=>l.it==it)||c.find(({l})=>!l.it&&sl(l))||c.find(({l})=>sl(l))||c[0];const o={d,s,r,it,k,ok:true,on:r.done,n:[]};
+ if(!h){const fr=(l,i)=>i>ld&&!used.has(i)&&!l.d.t&&!l.dt&&!l.it&&!l.full;let i=L.findIndex((l,i)=>fr(l,i)&&sl(l));if(i<0)i=L.findIndex(fr);if(i<0)return{...o,ok:false,on:false,n:['表格裡找不到這一天，也沒有空白列']};h={l:L[i],i};o.nw=true;if(dup)o.on=false;o.n.push('表格沒有印這一天，會填在下一個空白列')}
  const l=h.l;o.i=h.i;if(l.tx&&l.tx==sq(r.text)){used.add(h.i);return{...o,ok:false,on:false,same:true}}
  if(l.it&&l.it!=it){o.on=false;o.n.push(`項目不同：表格印的是「${l.it}」`)}if(l.full){o.on=false;o.n.push(l.tx?`格子已有文字：「${l.tx}」，勾選會取代`:'格子裡有圖片，勾選會取代')}
  if(!r.done)o.n.push('這筆還是草稿');if(k in f.pick)o.on=f.pick[k];if(!o.nw||o.on)used.add(h.i);return o})}
@@ -77,7 +77,7 @@ function word(){for(const f of FS)if(f.id&&!S.pts.some(p=>p.id==f.id))f.id='';$(
  $('wr').innerHTML=FS.map((f,i)=>{const dup=f.id&&FS.some(g=>g!=f&&g.id==f.id);f.plan=f.id?plan(f,dup):[];const on=f.plan.filter(o=>o.on).length,same=f.plan.filter(o=>o.same).length;n+=on;fn+=on?1:0;const p=S.pts.find(p=>p.id==f.id);
  return`<div class="f"><h3>${E(f.name)}</h3><p>${f.head?'檔案開頭：'+E(f.head):'檔案開頭沒有文字'}</p><div class="fa"><label>個案<select id="fs${i}" data-f="${i}"><option value="">請指定</option>${S.pts.map(p=>`<option value="${E(p.id)}" ${p.id==f.id?'selected':''}>${E(p.code)}</option>`).join('')}</select></label><button data-o="${i}" ${on?'':'disabled'}>只下載這份</button><button data-q="${i}" aria-label="移除 ${E(f.name)}">移除</button></div>
  ${!f.id?'<em>還沒有對應的個案，這份不會填寫。</em>':''}${p&&f.bed&&cn(p.code)!=f.bed?`<em>檔名的床號是 ${E(f.bed)}，和指定的 ${E(p.code)} 不同，請再確認。</em>`:''}${dup?'<em>另一個檔案也指定給同一位個案，請確認是否正確。</em>':''}
- <ul>${f.plan.map((o,j)=>o.same?'':`<li><label><input type="checkbox" id="wk${i}-${j}" data-f="${i}" data-i="${j}" ${o.on?'checked':''} ${o.ok?'':'disabled'}><div><b>${roc(o.d)}　${o.it}</b><span>${E(o.r.text)}</span>${o.n.length?`<em class="${o.ok?'':'k'}">${E(o.n.join('；'))}</em>`:''}</div></label></li>`).join('')}</ul>${same?`<em class="k">另有 ${same} 筆已經在表格裡。</em>`:''}${f.id&&!f.plan.length?'<em class="k">這位個案還沒有寫好的紀錄。</em>':''}</div>`}).join('');
+ <ul>${f.plan.map((o,j)=>o.same?'':`<li><label><input type="checkbox" id="wk${i}-${j}" data-f="${i}" data-i="${j}" ${o.on?'checked':''} ${o.ok?'':'disabled'}><div><b>${roc(o.d)} ${SL[o.s]}　${o.it}</b><span>${E(o.r.text)}</span>${o.n.length?`<em class="${o.ok?'':'k'}">${E(o.n.join('；'))}</em>`:''}</div></label></li>`).join('')}</ul>${same?`<em class="k">另有 ${same} 筆已經在表格裡。</em>`:''}${f.id&&!f.plan.length?'<em class="k">這位個案還沒有寫好的紀錄。</em>':''}</div>`}).join('');
  $('wn2').textContent=`已讀取 ${FS.length} 個檔案，其中 ${fn} 個有內容要填，共 ${n} 筆。下載前請核對每個檔名的姓名和床號。`;$('ws').disabled=!n;$('ws').textContent=fn>1?`下載 ${fn} 個填好的檔案（zip）`:'下載填好的 Word 檔'}
 const zfix=x=>new XMLSerializer().serializeToString(x).replace(/^<\?xml[^>]*\?>\s*/,'');
 async function read(f){const buf=await f.arrayBuffer(),z=await JSZip.loadAsync(buf),path='word/document.xml',x=new DOMParser().parseFromString(await z.file(path).async('string'),'application/xml');if(tag(x,'parsererror').length)throw 0;const L=scan(x);if(!L.length)return null;
@@ -100,7 +100,7 @@ async function dl(fs,btn){btn.disabled=true;let msg;try{const d={save:async({fil
 $('ws').onclick=()=>dl(FS.filter(f=>f.plan.some(o=>o.on)),$('ws'));
 $('wr').onclick=e=>{const d=e.target.dataset;if(d.o)dl([FS[d.o]],e.target);if(d.q){FS.splice(+d.q,1);$('wm').textContent='';word()}};
 $('wc').onclick=()=>{seq++;FS=[];$('wm').textContent='';word()};
-$('wb').onclick=()=>{const u=snap(),m=miss(),t=Date.now();S.pts=S.pts.filter(p=>!(/^(p1|p2)$/.test(p.id)&&/^A0[12]$/.test(p.code)&&!Object.keys(S.rec).some(k=>k.endsWith('|'+p.id))));m.forEach((f,i)=>S.pts.push({id:'p'+t+i,code:f.bed,g:grp(f.L)}));FS.forEach(f=>{if(!f.id)f.id=byBed(f.bed)});if(!pt())cur=S.pts[0]?.id;save();all();toast(`已新增 ${m.length} 位個案，請到設定核對排程`,u)};
+$('wb').onclick=()=>{const u=snap(),m=miss(),t=Date.now();S.pts=S.pts.filter(p=>!(/^(p1|p2)$/.test(p.id)&&/^A0[12]$/.test(p.code)&&!Object.keys(S.rec).some(k=>k.endsWith('|'+p.id))));m.forEach((f,i)=>S.pts.push({id:'p'+t+i,code:f.bed,g:grp(f.L)}));FS.forEach(f=>{if(!f.id)f.id=byBed(f.bed)});if(!pt())cur=S.pts[0]?.id;save();all();toast(`已新增 ${m.length} 位個案`,u)};
 
 const today=()=>iso(new Date()),addD=(s,n)=>{const d=D(s);d.setDate(d.getDate()+n);return iso(d)},addM=(s,n)=>{const d=D(s),y=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);d.setDate(Math.min(y,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));return iso(d)};
 const evs=(id=cur)=>S.ev[id]||{},cev=()=>evs()[date]||{pr:[],go:[],done:false},last=(id,b)=>Object.keys(evs(id)).filter(d=>evs(id)[d].done&&(!b||d<b)).sort().pop();
@@ -142,8 +142,44 @@ function tb(h,rows){rows=rows.map(([a,b])=>[a,b.map(x=>fin(x.t)).filter(Boolean)
 function ecopy(a,w){const p=tb(['問題','造成問題的原因'],a.pr.map(q=>[q.c,q.it])),g=tb(['職能治療目標','職能治療計畫'],a.go.map(x=>[x.n,x.it])),H=t=>`<p style="font-family:標楷體;font-size:12pt;font-weight:bold;margin:6pt 0">${E(t)}</p>`;
  if(w==1)return copy(...p);if(w==2)return copy(...g);copy(S.evh[0]+'\n'+p[0]+'\n\n'+S.evh[1]+'\n'+g[0],H(S.evh[0])+p[1]+H(S.evh[1])+g[1])}
 function eall(){ebank();eed();esch();$('eh0').value=S.evh[0];$('eh1').value=S.evh[1]}
+
+const AWOK=(()=>{try{return'showDirectoryPicker'in window&&isSecureContext&&window.self===window.top}catch(e){return false}})();
+const AW={dir:null,on:false,files:[],log:[],q:Promise.resolve(),saved:null,busy:false};
+const idb=(m,v)=>new Promise(ok=>{try{const o=indexedDB.open('ot-note-fs',1);o.onupgradeneeded=()=>o.result.createObjectStore('h');o.onerror=()=>ok(null);o.onsuccess=()=>{try{const t=o.result.transaction('h',m=='get'?'readonly':'readwrite'),st=t.objectStore('h'),q=m=='get'?st.get('dir'):m=='put'?st.put(v,'dir'):st.delete('dir');q.onsuccess=()=>ok(q.result??null);q.onerror=()=>ok(null)}catch(e){ok(null)}}}catch(e){ok(null)}});
+const hm=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const wk=(id,o)=>id+'|'+o.d+'|'+o.s,code=id=>S.pts.find(p=>p.id==id)?.code||'';
+function alog(t,cls,retry){AW.log.unshift({t:hm()+'',m:t,c:cls||'',r:retry||''});AW.log=AW.log.slice(0,30);awr()}
+function awr(){const b=$('aw');if(!AWOK){b.innerHTML='<h3>自動寫入</h3><p class="em" style="margin:0">自動寫入需要在電腦上用 <b>Chrome 或 Edge</b> 直接開啟網站（例如 Vercel 網址）。這個畫面不支援，請先用下方的手動方式。</p>';return}
+ const L=AW.log.length?'<ul class="al">'+AW.log.map((x,i)=>`<li class="${x.c}"><time>${x.t}</time>${E(x.m)}${x.r?` <button data-ar="${i}">重試</button>`:''}</li>`).join('')+'</ul>':'';
+ if(AW.on){const n=AW.files.filter(f=>f.id).length;b.innerHTML=`<h3><span class="on" aria-hidden="true"></span>自動寫入中</h3><p class="em" style="margin:0">資料夾「${E(AW.dir.name)}」，${n} 個檔案已對應到個案。按「完成，下一位」後，會把這位個案已完成的紀錄寫進他的 Word 檔。第一次修改某個檔案前，會先在「紀錄小幫手備份」資料夾留一份當天的備份。</p><div class="row"><button class="p" id="awall">立即寫入所有已完成的紀錄</button><button id="awre">重新讀取資料夾</button><button id="awoff">停止自動寫入</button></div>${L}`;return}
+ if(AW.files.length){const dup=id=>id&&AW.files.filter(f=>f.id==id).length>1;b.innerHTML=`<h3>確認每個檔案是哪位個案</h3><p class="em">資料夾「${E(AW.dir.name)}」。請核對檔名和檔案開頭的文字，確認後才會開始寫入。對應錯誤會把紀錄寫進別人的檔案。</p><div class="scroll"><table><thead><tr><th>檔案</th><th>檔案開頭</th><th>個案</th></tr></thead><tbody>${AW.files.map((f,i)=>`<tr><td>${E(f.name)}</td><td>${f.ok?E(f.head||'（沒有文字）'):'<span class="x">找不到紀錄表格，不會寫入</span>'}</td><td>${f.ok?`<select id="awf${i}" data-af="${i}" aria-label="${E(f.name)} 的個案"><option value="">不寫入</option>${S.pts.map(p=>`<option value="${E(p.id)}" ${p.id==f.id?'selected':''}>${E(p.code)}</option>`).join('')}</select>${dup(f.id)?'<div class="x">另一個檔案也指定給這位個案</div>':''}${f.id&&f.bed&&cn(code(f.id))!=f.bed?'<div class="x">和檔名的床號不同</div>':''}`:''}</td></tr>`).join('')}</tbody></table></div><div class="row"><button class="p" id="awgo" ${AW.files.some(f=>dup(f.id))||!AW.files.some(f=>f.id)?'disabled':''}>確認，開始自動寫入</button><button id="awoff">取消</button></div>${L}`;return}
+ b.innerHTML=`<h3>自動寫入 Word 檔（建議）</h3><p class="em">選一次放 Word 紀錄表的資料夾，之後每按「完成，下一位」，紀錄就會直接寫進該個案的檔案。寫入前請先在 Word 關閉那個檔案。</p><div class="row"><button class="p" id="awpick">選擇 Word 檔所在的資料夾</button>${AW.saved?`<button id="awback">繼續使用資料夾「${E(AW.saved.name)}」</button>`:''}</div>${L}`}
+async function scanDir(dir){AW.dir=dir;AW.on=false;AW.files=[];alog('正在讀取資料夾…');try{await lib()}catch(e){AW.log.shift();return alog('讀取 Word 需要的元件載入失敗，請重新整理頁面再試。','x')}
+ const out=[];for await(const[n,h]of dir.entries()){if(h.kind!='file'||!/\.docx$/i.test(n)||/^~\$/.test(n))continue;try{const f=await read(await h.getFile());out.push(f?{name:n,id:f.id,bed:f.bed,head:f.head,ok:true}:{name:n,ok:false})}catch(e){out.push({name:n,ok:false})}}
+ AW.log.shift();out.sort((a,b)=>a.name.localeCompare(b.name,'zh-Hant'));AW.files=out;if(!out.length)alog('這個資料夾裡沒有 .docx 檔。','x');awr()}
+async function perm(h){try{if(await h.queryPermission?.({mode:'readwrite'})=='granted')return true;return await h.requestPermission?.({mode:'readwrite'})=='granted'}catch(e){return false}}
+async function backup(fh,file){const d=await AW.dir.getDirectoryHandle('紀錄小幫手備份',{create:true}),n=file.name.replace(/\.docx$/i,'')+'_'+today().replaceAll('-','')+'.docx';try{await d.getFileHandle(n);return}catch(e){}const b=await d.getFileHandle(n,{create:true}),w=await b.createWritable();await w.write(file);await w.close()}
+async function aw1(e){const c=code(e.id);try{const fh=await AW.dir.getFileHandle(e.name),file=await fh.getFile(),f=await read(file);if(!f)return alog(`${c}：${e.name} 找不到紀錄表格，沒有寫入。`,'x');f.id=e.id;f.plan=plan(f,false);
+ for(const o of f.plan){const l=f.L[o.i],w=S.wl[wk(f.id,o)];if(!o.on&&o.ok&&!o.same&&o.r.done&&l&&l.tx&&w&&sq(w)==l.tx&&(!l.it||l.it==o.it)){o.on=true;o.rep=1}}
+ const todo=f.plan.filter(o=>o.on),man=f.plan.filter(o=>!o.on&&!o.same&&o.r.done);
+ if(todo.length){await backup(fh,file);const blob=await fill(f),w=await fh.createWritable();await w.write(blob);await w.close();todo.forEach(o=>S.wl[wk(f.id,o)]=o.r.text);save()}
+ const t=todo.map(o=>roc(o.d).slice(4)+SL[o.s]+(o.rep?'（更新）':'')).join('、');
+ alog(`${c}：${todo.length?'已寫入 '+t:'沒有新的紀錄要寫入'}${man.length?`；${man.length} 筆需要手動處理（${man.map(o=>roc(o.d).slice(4)+SL[o.s]+'：'+(o.n.join('；').replace(/，勾選會取代/g,'')||'找不到位置')).join('／')}），請用下方手動方式處理`:''}`,man.length?'x':'')}
+ catch(x){const lock=x&&/NoModificationAllowed|InvalidState|NotReadable/.test(x.name);alog(`${c}：${lock?'檔案可能正在 Word 中開啟，請先關閉再按重試':x?.name=='NotFoundError'?'找不到 '+e.name+'，檔案可能被移動或改名，請重新讀取資料夾':'寫入失敗，沒有變更檔案'}。`,'x',e.name)}}
+const awq=e=>{AW.q=AW.q.then(()=>aw1(e))};
+function awAfter(id){if(!AW.on)return;const e=AW.files.filter(f=>f.id==id);if(!e.length)return alog(`${code(id)}：資料夾裡沒有對應的檔案，沒有寫入。`,'x');e.forEach(awq)}
+$('aw').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id=='awpick'){let d;try{d=await showDirectoryPicker({id:'ot-notes',mode:'readwrite'})}catch(x){return}if(!await perm(d))return alog('沒有取得寫入權限，請再選一次並允許編輯。','x');AW.saved=d;idb('put',d);scanDir(d)}
+ else if(b.id=='awback'){if(!await perm(AW.saved))return alog('沒有取得寫入權限。','x');scanDir(AW.saved)}
+ else if(b.id=='awgo'){AW.on=true;alog('開始自動寫入。');}
+ else if(b.id=='awoff'){AW.on=false;AW.files=[];AW.log=[];awr()}
+ else if(b.id=='awre')scanDir(AW.dir);
+ else if(b.id=='awall'){AW.files.filter(f=>f.id).forEach(awq)}
+ else if(b.dataset.ar){const n=AW.log[b.dataset.ar].r,f=AW.files.find(x=>x.name==n);if(f)awq(f)}};
+$('aw').onchange=e=>{const i=e.target.dataset.af;if(i!=null){AW.files[i].id=e.target.value;awr();$('awf'+i)?.focus()}};
+if(AWOK)idb('get').then(h=>{if(h){AW.saved=h;awr()}});
 function setMode(m){mode=m;$('vday').hidden=m!='d';$('veval').hidden=m!='e';$('m1').setAttribute('aria-pressed',m=='d');$('m2').setAttribute('aria-pressed',m=='e');document.querySelector('h1').textContent=m=='e'?'個案評估':'活動紀錄';try{localStorage.setItem(K+'m',m)}catch(e){}all()}
-const all=()=>{top();bank();out();list();set();word();eall()},lite=k=>{top();out(k);list();word()};
+const all=()=>{top();bank();out();list();set();word();eall();awr()},lite=k=>{top();out(k);list();word()};
 const marks=()=>{const on=new Set(get().sel.map(x=>x.t));document.querySelectorAll('.c').forEach(b=>b.setAttribute('aria-pressed',on.has(b.dataset.t)))};
 const LV=Object.values(P)[0]['參與程度'];
 function toggle(t){if(!pt())return toast('請先新增個案代號');mut(r=>{const i=r.sel.findIndex(x=>x.t==t),cut=x=>{r.sel=r.sel.filter(y=>y!==x);if(r.ed){const c=clean(x.t);for(const s of['，但'+c,'，'+c,c+'，',c])if(r.text.includes(s)){r.text=r.text.replace(s,'');break}}};
@@ -163,20 +199,22 @@ $('item').onchange=e=>{if(e.target.value==='')return;mut(r=>{r.item=+e.target.va
 $('cf').onsubmit=e=>{e.preventDefault();const t=$('ci').value.trim().replace(/[。，]+$/,'');if(!t)return;if(!S.cust.includes(t)&&!Object.values(P).some(g=>Object.values(g).some(l=>l.includes(t))))S.cust.push(t);save();$('ci').value='';if(!get().sel.some(x=>x.t==t))toggle(t);bank()};
 $('sel').onclick=e=>{const d=e.target.dataset;if(d.r)return toggle(get().sel[d.r].t);if(!d.b&&!d.l)return;const ed=get().ed,u=snap();mut(r=>{if(d.b)r.sel[d.b].but=!r.sel[d.b].but;else{const i=+d.l;[r.sel[i-1],r.sel[i]]=[r.sel[i],r.sel[i-1]];if(i==1)r.sel[0].but=false}r.text=build(r.sel);r.ed=false;r.done=false});lite();if(ed)toast('已重新組句，手動修改的文字被取代',u)};
 $('txt').oninput=e=>{mut(r=>{r.text=e.target.value;r.ed=true;r.done=false;r.sel=r.sel.filter(x=>r.text.includes(clean(x.t)));if(!r.text)r.ed=false});marks();lite(1)};
-$('done').onclick=()=>{if(get().item==null)return toast('請先選擇訓練項目');mut(r=>r.done=true);const i=S.pts.findIndex(p=>p.id==cur),n=[...S.pts.slice(i+1),...S.pts.slice(0,i)].find(p=>!get(p.id).done);if(n){cur=n.id;toast('已完成，換下一位 '+n.code)}else toast('這一天的個案都寫完了');$('q').value='';all()};
+$('done').onclick=()=>{if(get().item==null)return toast('請先選擇訓練項目');mut(r=>r.done=true);awAfter(cur);const i=S.pts.findIndex(p=>p.id==cur),n=[...S.pts.slice(i+1),...S.pts.slice(0,i)].find(p=>!get(p.id).done);if(n){cur=n.id;toast('已完成，換下一位 '+n.code)}else toast(SL[slot]+'的個案都寫完了'+(slot=='am'?'，下午記得切到「下午」':''));$('q').value='';all()};
 $('copy').onclick=()=>copy(get().text);
 $('clr').onclick=()=>{const u=snap();delete S.rec[key()];save();all();toast('已清空這筆紀錄',u)};
+$('lseg').onclick=e=>{const f=e.target.dataset.lf;if(f){lf=f;list()}};
 $('vd').onclick=()=>{view='d';list()};$('vp').onclick=()=>{view='p';list()};
-$('tb').onclick=e=>{const d=e.target.dataset,l=rows();if(d.c)copy(l[d.c].r.text);if(d.e){const x=l[d.e];cur=x.id;date=x.d;all();$('pts').scrollIntoView()}};
-$('ca').onclick=()=>{const l=[...rows()].sort((a,b)=>a.d.localeCompare(b.d)),dy=view=='d',hd=['年',...(dy?['個案']:[]),'項目','綜合表現','治療師簽章'],b=l.map(x=>[roc(x.d),...(dy?[S.pts.find(p=>p.id==x.id).code]:[]),IT[x.r.item],x.r.text,'']);
+$('tb').onclick=e=>{const d=e.target.dataset,l=rows();if(d.c)copy(l[d.c].r.text);if(d.e){const x=l[d.e];cur=x.id;date=x.d;slot=x.s;all();$('pts').scrollIntoView()}};
+$('ca').onclick=()=>{const l=[...rows()].sort((a,b)=>a.d.localeCompare(b.d)||a.s.localeCompare(b.s)),dy=view=='d',one=lf!='all',hd=['年',...(one?[]:['時段']),...(dy?['個案']:[]),'項目','綜合表現','治療師簽章'],b=l.map(x=>[roc(x.d),...(one?[]:[SL[x.s]]),...(dy?[S.pts.find(p=>p.id==x.id).code]:[]),IT[x.r.item],x.r.text,'']);
  copy([hd,...b].map(r=>r.map(c=>c.replace(/\s*\n\s*/g,' ')).join('\t')).join('\n'),`<table border="1" style="border-collapse:collapse;font-family:標楷體;font-size:12pt">${[hd,...b].map(r=>'<tr>'+r.map(c=>`<td>${E(c)}</td>`).join('')+'</tr>').join('')}</table>`)};
-$('pf').onsubmit=e=>{e.preventDefault();const c=$('pc').value.trim(),m=bad(c,-1);$('pm').textContent=m;if(m)return;const id='p'+Date.now();S.pts.push({id,code:c,g:+$('pg').value});cur=cur&&pt()?cur:id;save();$('pc').value='';all();$('pc').focus()};
+$('pf').onsubmit=e=>{e.preventDefault();const c=$('pc').value.trim(),m=bad(c,-1);$('pm').textContent=m;if(m)return;const id='p'+Date.now();S.pts.push({id,code:c,g:0});cur=cur&&pt()?cur:id;save();$('pc').value='';all();$('pc').focus()};
 $('pl').onchange=e=>{const d=e.target.dataset;if(d.i){const c=e.target.value.trim(),m=bad(c,+d.i);$('pm').textContent=m;if(m){e.target.value=S.pts[d.i].code;return}S.pts[d.i].code=c}if(d.g)S.pts[d.g].g=+e.target.value;save();all()};
-$('pl').onclick=e=>{const i=e.target.dataset.d;if(i==null)return;const u=snap(),p=S.pts.splice(+i,1)[0];for(const k in S.rec)if(k.endsWith('|'+p.id))delete S.rec[k];delete S.ev[p.id];if(cur==p.id)cur=S.pts[0]?.id;save();all();toast('已刪除 '+p.code+' 和這位個案的紀錄與評估',u)};
+$('pl').onclick=e=>{const i=e.target.dataset.d;if(i==null)return;const u=snap(),p=S.pts.splice(+i,1)[0];for(const k in S.rec)if(k.endsWith('|'+p.id))delete S.rec[k];delete S.ev[p.id];for(const k in S.wl)if(k.startsWith(p.id+'|'))delete S.wl[k];if(cur==p.id)cur=S.pts[0]?.id;save();all();toast('已刪除 '+p.code+' 和這位個案的紀錄與評估',u)};
 $('sc').onchange=e=>{const w=e.target.dataset.w;S.sched[w[0]][w[1]]=+e.target.value;save();all()};
 $('bc').onclick=()=>copy(JSON.stringify(S));
 $('br').onclick=()=>{let x;try{x=JSON.parse($('bk').value)}catch(e){}if(!good(x))return toast('這段文字不是有效的備份，沒有變更任何資料');const u=snap();S=x;fix();cur=S.pts[0]?.id;save();$('bk').value='';all();toast('已還原備份',u)};
 $('bx').onclick=()=>{const u=snap();S=init();cur='p1';save();all();toast('已清除全部資料',u)};
+$('sam').onclick=()=>{slot='am';$('q').value='';all()};$('spm').onclick=()=>{slot='pm';$('q').value='';all()};
 $('m1').onclick=()=>setMode('d');$('m2').onclick=()=>setMode('e');
 $('veval').onclick=e=>{const b=e.target.closest('button');if(!b||b.closest('form'))return;const d=b.dataset;
  if(d.c&&d.s!=null){emut(a=>{let p=a.pr.find(p=>p.c==d.c);const i=p?p.it.findIndex(x=>x.s==d.s):-1;if(i>=0)p.it.splice(i,1);else{if(!p){p={c:d.c,it:[]};a.pr.push(p)}p.it.push({s:d.s,t:d.s})}});eall()}
@@ -201,5 +239,5 @@ $('ecf').onsubmit=e=>{e.preventDefault();const t=$('eci').value.trim(),k=$('ecc'
 $('eh0').onchange=$('eh1').onchange=()=>{S.evh=[$('eh0').value.trim()||'參、個案問題',$('eh1').value.trim()||'肆、復健目標與計劃'];save();eall()};
 $('tu').onclick=()=>{undo?.();$('toast').hidden=true};
 document.addEventListener('visibilitychange',top);
-setMode(mode);
+setMode(mode);if(mig){save();toast(`先前的 ${mig} 筆紀錄沒有分時段，已先歸到「上午」，請確認`)}
 }
