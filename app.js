@@ -1,7 +1,7 @@
 {
 const P=window.PHRASES;
 const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const IT=['執行功能訓練','感覺統合治療','心理調適功能訓練','知覺認知訓練','認知訓練','休閒活動功能訓練','社交功能訓練','手眼協調訓練','感覺運動訓練'],WD='日一二三四五六';
+const IT=['執行功能訓練','感覺統合治療','心理調適功能訓練','知覺認知訓練','認知訓練','休閒活動功能訓練','社交功能訓練','手眼協調訓練','感覺運動訓練','職業復健'],WD='日一二三四五六';
 const CX=[[/購物|商品|限購|排隊/,[0]],[/電影/,[1,2,5]],[/歌|音樂/,[2,6]],[/牌組/,[2]],[/色鉛筆|作品/,[4,7]],[/桌遊/,[7,5,2]],[/示範動作|手部|下肢|笨拙/,[3,8]]];
 const OP=[[/^話量多|言談鬆散|易跳題/,/話量少|少語|少與他人交談/],[/精神狀況佳/,/倦怠|打盹|閉眼/],[/情緒尚平穩/,/高昂|亢奮|興奮|浮躁|起伏/],[/互動合宜|互動適切|適切互動/,/互動少|互動較少|疏離|少與他人互動/],[/切題回應/,/不切題|無法切題|跳題/]];
 const K='ot-note-v1',iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),D=s=>{const[a,b,c]=s.split('-');return new Date(a,b-1,c)},roc=s=>{const[a,b,c]=s.split('-');return a-1911+'/'+b+'/'+c};
@@ -49,15 +49,38 @@ function set(){$('pl').innerHTML=S.pts.map((p,i)=>`<div class="row"><input id="c
 
 const NS='*',tag=(e,n)=>[...e.getElementsByTagNameNS(NS,n)],kid=(e,n)=>[...e.children].filter(c=>c.localName==n),sq=t=>t.normalize('NFKC').replace(/\s/g,'');
 const tx=e=>tag(e,'t').map(t=>t.textContent).join(''),num=(e,n)=>{const x=e&&kid(e,n)[0];return x?+x.getAttributeNS(x.namespaceURI,'val')||0:0};
+const fields=e=>{const out=[];let c=null;for(const r of tag(e,'r')){const fc=kid(r,'fldChar')[0],ty=fc&&fc.getAttributeNS(fc.namespaceURI,'fldCharType'),it=kid(r,'instrText')[0];
+ if(ty=='begin')c={beg:r,ff:tag(fc,'ffData')[0],ins:'',res:[],st:1};else if(c&&it&&c.st==1)c.ins+=it.textContent;else if(c&&ty=='separate'){c.st=2;c.sep=r}else if(c&&ty=='end'){c.end=r;c.type=/FORMDROPDOWN/.test(c.ins)?'dd':/FORMTEXT/.test(c.ins)?'tx':'';out.push(c);c=null}else if(c&&c.st==2&&!fc)c.res.push(r)}return out};
+const av=(x,n)=>x?x.getAttributeNS(x.namespaceURI,n):null,ddl=f=>f.ff&&tag(f.ff,'ddList')[0],ents=f=>ddl(f)?tag(ddl(f),'listEntry').map(x=>av(x,'val')):[];
+const isPH=s=>tag(s,'showingPlcHdr').length>0,sdl=e=>tag(e,'sdt').find(s=>{const p=kid(s,'sdtPr')[0];return p&&(tag(p,'dropDownList').length||tag(p,'comboBox').length)});
+const ct=e=>{let t;if(tag(e,'sdt').some(isPH)){const c=e.cloneNode(true);for(const s of tag(c,'sdt').filter(isPH))for(const y of tag(s,'t'))y.textContent='';t=tx(c)}else t=tx(e);
+ if(!sq(t)){const f=fields(e).find(f=>f.type=='dd'),d=f&&ddl(f);if(d){const rs=kid(d,'result')[0]||kid(d,'default')[0];t=ents(f)[rs?+av(rs,'val'):0]||''}}return t};
+const dd0=e=>{const f=fields(e).find(f=>f.type=='dd'),d=f&&ddl(f);return!!d&&!kid(d,'result')[0]&&!sq(tx(e))};
 const tcs=e=>[...e.children].flatMap(c=>c.localName=='tc'?[c]:['sdt','sdtContent','ins'].includes(c.localName)?tcs(c):[]);
 const pd=t=>{t=sq(t);let m=t.match(/^(\d{2,4})[.\/\-年](\d{1,2})[.\/\-月](\d{1,2})/);if(m)return{y:+m[1]<1911?+m[1]+1911:+m[1],m:+m[2],d:+m[3]};m=t.match(/^(\d{1,2})[.\/\-月](\d{1,2})/);return m?{y:0,m:+m[1],d:+m[2]}:null};
-function scan(x){const L=[];let sets=null,last=null;const tb=e=>{while(e&&e.localName!='tbl')e=e.parentNode;return e};for(const tr of tag(x,'tr')){let g=num(kid(tr,'trPr')[0],'gridBefore');const c=tcs(tr).map(e=>{const pr=kid(e,'tcPr')[0],o={e,g,t:sq(tx(e)),vm:pr&&kid(pr,'vMerge')[0]};g+=num(pr,'gridSpan')||1;return o});
+function scan(x){const L=[];let sets=null,last=null;const tb=e=>{while(e&&e.localName!='tbl')e=e.parentNode;return e};for(const tr of tag(x,'tr')){let g=num(kid(tr,'trPr')[0],'gridBefore');const c=tcs(tr).map(e=>{const pr=kid(e,'tcPr')[0],o={e,g,u:dd0(e),t:sq(ct(e)),vm:pr&&kid(pr,'vMerge')[0]};g+=num(pr,'gridSpan')||1;return o});
  const h=c.filter(o=>/^綜合表現/.test(o.t)&&o.t.length<14);if(h.length){sets=h.map(p=>{const b=c.filter(o=>o.g<p.g).reverse();return{p:p.g,i:b.find(o=>/項目/.test(o.t)&&o.t.length<10)?.g,d:b.find(o=>/^(年|日期|月|時間)/.test(o.t)&&o.t.length<10)?.g}});continue}
  const at=n=>c.find(o=>o.g==n);for(const s of sets||(c.length>2&&pd(c[0].t)?[{d:c[0].g,i:c[1].g,p:c[2].g}]:[])){const d=at(s.d),i=at(s.i),p=at(s.p);if(!d||!p)continue;let dt=pd(d.t);if(dt)last=dt;else if(d.vm&&d.vm.getAttributeNS(d.vm.namespaceURI,'val')!='restart'&&!d.t)dt=last;
- L.push({d,i,p,dt,si:sets&&sets.length>1?sets.indexOf(s):null,tb:tb(tr),it:i?i.t:'',tx:p.t,full:p.t||tag(p.e,'drawing').length||tag(p.e,'pict').length})}}if(L.every(l=>l.si==null)){const t=[...new Set(L.map(l=>l.tb))];if(t.length==2)L.forEach(l=>l.si=t.indexOf(l.tb))}return L}
-function put(L,c,k,text){const e=c.e,x=e.ownerDocument,W=e.namespaceURI,q=e.prefix?e.prefix+':':'',mk=n=>x.createElementNS(W,q+n),ps=tag(e,'p'),p=ps[0];if(!p)return false;
+ L.push({d,i,p,dt,si:sets&&sets.length>1?sets.indexOf(s):null,tb:tb(tr),it:i?(i.u&&!d.t?'':i.t):'',tx:p.t,full:p.t||tag(p.e,'drawing').length||tag(p.e,'pict').length})}}if(L.every(l=>l.si==null)){const t=[...new Set(L.map(l=>l.tb))];if(t.length==2)L.forEach(l=>l.si=t.indexOf(l.tb))}return L}
+function put(L,c,k,text){const e=c.e,x=e.ownerDocument,W=e.namespaceURI,q=e.prefix?e.prefix+':':'',mk=n=>x.createElementNS(W,q+n),A=(el,n,v)=>el.setAttributeNS(W,q+n,v);if(!tag(e,'p')[0])return false;
+ const one=text.trim().split(/\s*\n\s*/),wr=r=>{for(const y of[...r.childNodes])if(['t','br','tab','cr'].includes(y.localName))y.remove();one.forEach((l,i)=>{if(i)r.append(mk('br'));const t=mk('t');t.setAttributeNS('http://www.w3.org/XML/1998/namespace','xml:space','preserve');t.textContent=l;r.append(t)})};
+ for(const s of tag(e,'sdtPr'))for(const h of kid(s,'showingPlcHdr'))h.remove();
+ let F=fields(e),dd=F.find(f=>f.type=='dd'),sd=sdl(e);
+ if(!dd&&!sd&&k=='i'){const me=L.find(l=>l[k]===c),src=L.filter(l=>l[k]&&l[k]!==c).sort((a,b)=>(b.tb===me?.tb)-(a.tb===me?.tb)).map(l=>l[k].e).find(ce=>fields(ce).some(f=>f.type=='dd')||sdl(ce));
+  if(src){const sp=tag(src,'p')[0],p=tag(e,'p')[0],pp=kid(p,'pPr')[0];tag(e,'p').slice(1).forEach(y=>y.remove());[...p.childNodes].forEach(y=>{if(y!==pp)y.remove()});
+   for(const y of[...sp.childNodes])if(!['pPr','bookmarkStart','bookmarkEnd'].includes(y.localName))p.append(y.cloneNode(true));
+   for(const n of tag(e,'name'))if(n.parentNode.localName=='ffData')n.remove();for(const i of tag(e,'id'))if(i.parentNode.localName=='sdtPr')A(i,'val',String(Math.floor(Math.random()*2e9)-1e9));
+   F=fields(e);dd=F.find(f=>f.type=='dd');sd=sdl(e)}}
+ if(dd&&ddl(dd)){const d=ddl(dd),es=ents(dd);let i=es.findIndex(v=>sq(v||'')==sq(one[0]));if(i<0&&es.length<25){const le=mk('listEntry');A(le,'val',one[0]);d.append(le);i=es.length}
+  if(i>=0){let rs=kid(d,'result')[0];if(!rs){rs=mk('result');d.insertBefore(rs,d.firstChild)}A(rs,'val',String(i));if(dd.res.length){wr(dd.res[0]);dd.res.slice(1).forEach(y=>y.remove())}return true}}
+ if(sd){const pr=kid(sd,'sdtPr')[0],dl=tag(pr,'dropDownList')[0]||tag(pr,'comboBox')[0];let li=kid(dl,'listItem').find(y=>sq(av(y,'displayText')||av(y,'value')||'')==sq(one[0]));
+  if(!li){li=mk('listItem');A(li,'displayText',one[0]);A(li,'value',one[0]);dl.append(li)}A(dl,'lastValue',av(li,'value')||one[0]);
+  const cn2=kid(sd,'sdtContent')[0];let rr=tag(cn2,'r')[0];if(!rr){rr=mk('r');(tag(cn2,'p')[0]||cn2).append(rr)}wr(rr);tag(cn2,'r').slice(1).forEach(y=>y.remove());
+  const rp=kid(rr,'rPr')[0];if(rp)for(const b of kid(rp,'rStyle'))if(/Placeholder/i.test(av(b,'val')||''))b.remove();return true}
+ const tf=F.find(f=>f.type=='tx');if(tf){if(tf.res.length){wr(tf.res[0]);tf.res.slice(1).forEach(y=>y.remove())}else{if(!tf.sep){const sr=mk('r'),fc=mk('fldChar');A(fc,'fldCharType','separate');sr.append(fc);tf.end.parentNode.insertBefore(sr,tf.end)}const rr=mk('r'),bp=kid(tf.beg,'rPr')[0];if(bp)rr.append(bp.cloneNode(true));wr(rr);tf.end.parentNode.insertBefore(rr,tf.end)}return true}
+ const ps=tag(e,'p'),p=ps[0];
  const own=tag(e,'r').find(r=>kid(r,'rPr')[0]),near=L.filter(l=>l[k]&&l[k].t&&l[k]!=c).flatMap(l=>tag(l[k].e,'r')).find(r=>tx(r).trim()&&kid(r,'rPr')[0]),pp=kid(p,'pPr')[0],mark=pp&&kid(pp,'rPr')[0];
- let rp=own?kid(own,'rPr')[0]:near?kid(near,'rPr')[0]:mark;rp=rp&&rp.cloneNode(true);if(rp)for(const b of[...rp.children])if(['ins','del','moveFrom','moveTo','rPrChange'].includes(b.localName))b.remove();
+ let rp=own?kid(own,'rPr')[0]:near?kid(near,'rPr')[0]:mark;rp=rp&&rp.cloneNode(true);if(rp)for(const b of[...rp.children])if(['ins','del','moveFrom','moveTo','rPrChange'].includes(b.localName)||b.localName=='rStyle'&&/Placeholder/i.test(av(b,'val')||''))b.remove();
  ps.slice(1).forEach(y=>y.remove());[...p.childNodes].forEach(y=>{if(y!==pp)y.remove()});const r=mk('r');if(rp)r.append(rp);text.trim().split(/\s*\n\s*/).forEach((l,i)=>{if(i)r.append(mk('br'));const t=mk('t');t.setAttributeNS('http://www.w3.org/XML/1998/namespace','xml:space','preserve');t.textContent=l;r.append(t)});p.append(r);return true}
 let F=null,JZ;const lib=()=>JZ||=window.JSZip?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='jszip.min.js';s.onload=ok;s.onerror=()=>{JZ=null;no(new Error('lib'))};document.head.append(s)});
 
@@ -67,7 +90,7 @@ const byBed=b=>{const m=b?S.pts.filter(p=>cn(p.code)==b):[];return m.length==1?m
 const grp=L=>{const c=g=>L.filter(l=>S.sched[g].some(i=>IT[i]==l.it)).length;return c(1)>c(0)?1:0};
 function plan(f,dup){const L=f.L,used=new Set,ld=L.reduce((a,l,i)=>l.dt?i:a,-1);return hist(f.id).reverse().map(({d,s,r})=>{const x=SI(s),sl=l=>l.si==null||l.si==x;const[y,m,dd]=d.split('-').map(Number),it=IT[r.item],k=f.id+d+s+r.text+it,c=L.map((l,i)=>({l,i})).filter(({l,i})=>!used.has(i)&&l.dt&&(!l.dt.y||l.dt.y==y)&&l.dt.m==m&&l.dt.d==dd);
  let h=c.find(({l})=>l.it==it&&sl(l))||c.find(({l})=>l.it==it)||c.find(({l})=>!l.it&&sl(l))||c.find(({l})=>sl(l))||c[0];const o={d,s,r,it,k,ok:true,on:r.done,n:[]};
- if(!h){const fr=(l,i)=>i>ld&&!used.has(i)&&!l.d.t&&!l.dt&&!l.it&&!l.full;let i=L.findIndex((l,i)=>fr(l,i)&&sl(l));if(i<0)i=L.findIndex(fr);if(i<0)return{...o,ok:false,on:false,n:['表格裡找不到這一天，也沒有空白列']};h={l:L[i],i};o.nw=true;if(dup)o.on=false;o.n.push('表格沒有印這一天，會填在下一個空白列')}
+ if(!h){const fr=(l,i)=>i>L.reduce((a,m,j)=>m.dt&&m.tb===l.tb?j:a,-1)&&!used.has(i)&&!l.d.t&&!l.dt&&!l.it&&!l.full;let i=L.findIndex((l,i)=>fr(l,i)&&sl(l));if(i<0)i=L.findIndex(fr);if(i<0)return{...o,ok:false,on:false,n:['表格裡找不到這一天，也沒有空白列']};h={l:L[i],i};o.nw=true;if(dup)o.on=false;o.n.push('表格沒有印這一天，會填在下一個空白列')}
  const l=h.l;o.i=h.i;if(l.tx&&l.tx==sq(r.text)){used.add(h.i);return{...o,ok:false,on:false,same:true}}
  if(l.it&&l.it!=it){o.on=false;o.n.push(`項目不同：表格印的是「${l.it}」`)}if(l.full){o.on=false;o.n.push(l.tx?`格子已有文字：「${l.tx}」，勾選會取代`:'格子裡有圖片，勾選會取代')}
  if(!r.done)o.n.push('這筆還是草稿');if(k in f.pick)o.on=f.pick[k];if(!o.nw||o.on)used.add(h.i);return o})}
