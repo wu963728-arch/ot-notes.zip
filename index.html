@@ -43,6 +43,10 @@
 <aside id="eo" aria-label="評估結果"><div id="who" style="display:flex;justify-content:space-between;gap:8px;font-weight:500"><span id="ewn"></span><span id="ewd"></span></div><p id="est"></p><div id="eed"></div>
 <datalist id="gal"></datalist><p class="msg" id="emsg" role="status"></p>
 <div class="ea"><button class="p" id="edn">完成評估，下一位</button><button id="ecp">複製兩張表</button><button id="el">帶入上次評估</button><button id="ec1">只複製問題表</button><button id="ec2">只複製目標表</button><button id="ex" style="grid-column:1/-1">清空這次評估</button></div></aside></main>
+<section class="w word" aria-labelledby="ewt"><h2 id="ewt">填入 Word 評估表</h2><p>依檔名開頭的床號找到個案，把這次評估寫進檔案裡的「問題｜造成問題的原因」和「職能治療目標｜職能治療計畫」兩張表。檔案只在這台電腦的瀏覽器裡處理，不會上傳。</p>
+<div class="aw" id="awe" aria-live="polite"></div>
+<h3 class="sub">手動方式：選擇檔案，下載填好的版本</h3><p class="em">把目前這位個案、這個評估日的評估寫進選擇的檔案。原檔不會被改動。</p>
+<input type="file" id="ewi" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" aria-label="選擇評估表 Word 檔"><p class="msg" id="ewm" role="status"></p><button id="ewf" hidden>仍要取代表格內容並下載</button></section>
 <section class="list"><div class="w"><div class="lh"><h2>評估時程</h2></div><p class="em" style="margin-bottom:12px">每兩個月重新評估。按「完成評估」後才會更新下次到期日。</p>
 <div class="scroll"><table class="stack"><thead><tr><th>床號</th><th>上次評估</th><th>下次到期</th><th>狀態</th><th>操作</th></tr></thead><tbody id="etb"></tbody></table></div>
 <div class="lh" style="margin-top:32px"><h2 id="eht">歷次評估</h2></div><div class="scroll"><table class="stack"><thead><tr><th>日期</th><th>問題</th><th>目標</th><th>操作</th></tr></thead><tbody id="ehb"></tbody></table></div><p id="ehe" class="em"></p></div></section>
