@@ -39,6 +39,11 @@
 <h2 style="margin-top:24px">肆、復健目標與計劃</h2><p class="em">標示「建議」的目標是依已選的問題推薦，是否採用由您決定。點目標會帶出常搭配的計畫。</p><div id="eb2"></div>
 <form class="cf2" id="ecf"><select id="ecc" aria-label="加到哪一類"></select><input id="eci" aria-label="自訂句子" placeholder="加入句庫沒有的原因或計畫"><button>加入</button></form>
 <p class="em">自訂句子只存在這台裝置的瀏覽器，不會放上公開網站。個案特有的經歷請用自訂句子或直接在右側修改。</p>
+<details id="eim"><summary>匯入過去寫的評估，增加句子</summary>
+<p class="em">貼上或選擇以前寫的評估（.docx 或 .txt），工具會找出「問題、原因、目標、計畫」裡句庫還沒有的句子，讓您勾選後加入。加入的句子只存在這台電腦的瀏覽器，不會上傳，也不會放上公開網站。請刪掉姓名、日期、家庭狀況等能認出個案的細節。</p>
+<textarea id="eit" aria-label="貼上以前寫的評估" placeholder="把「參、個案問題」和「肆、復健目標與計劃」的內容貼在這裡"></textarea>
+<div class="row"><button class="p" id="eip">分析貼上的內容</button><input type="file" id="eif" multiple accept=".docx,.txt,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document" aria-label="選擇以前的評估檔"></div>
+<p class="msg" id="eim2" role="status"></p><div id="eir"></div><div class="row" id="eiab" hidden><button class="p" id="eia"></button><button id="eic">取消</button></div></details>
 </section>
 <aside id="eo" aria-label="評估結果"><div id="who" style="display:flex;justify-content:space-between;gap:8px;font-weight:500"><span id="ewn"></span><span id="ewd"></span></div><p id="est"></p><div id="eed"></div>
 <datalist id="gal"></datalist><p class="msg" id="emsg" role="status"></p>
