@@ -15,7 +15,7 @@
 <div class="tool"><label>訓練項目<select id="item"></select></label><label>搜尋句子<input id="q" type="search" placeholder="例如：倦怠"></label></div>
 <label style="display:flex;gap:8px;align-items:center;min-height:44px;font-size:14px"><input type="checkbox" id="all" style="width:20px;min-height:20px">也顯示其他項目專用的句子（購物、電影、點歌等）</label>
 <div id="bank"></div>
-<div class="asp"><h3>自訂句子</h3><div class="ch" id="cust"></div><form class="add" id="cf"><input id="ci" aria-label="新增自訂句子" placeholder="加入句庫沒有的說法"><button>加入</button></form></div>
+<div class="asp"><h3>自訂句子</h3><p class="em" style="margin:0 0 6px">包含您自己加入的，以及完成紀錄時自動學到的說法。不要的按 × 刪除。</p><div class="ch" id="cust"></div><form class="add" id="cf"><input id="ci" aria-label="新增自訂句子" placeholder="加入句庫沒有的說法"><button>加入</button></form></div>
 </section>
 <aside id="out" aria-label="綜合表現"><div id="who"><span id="wn"></span><span id="stt"></span></div><div id="sel"></div>
 <textarea id="txt" aria-label="綜合表現" placeholder="點選當天觀察到的表現，這裡會組成句子，也可以直接打字。"></textarea>
@@ -59,6 +59,7 @@
 <section class="w set"><h2 style="margin-bottom:12px">設定</h2>
 <details id="dp"><summary>個案床號</summary><p>填床號或代號，不要填姓名或病歷號。個案換床時，在這裡改成新床號；床位換了新個案時，請先刪除舊的再新增，避免兩個人的紀錄混在一起。A01、A02 是示範代號，可以直接改掉。</p><div id="pl"></div><form class="row" id="pf"><input id="pc" aria-label="新個案代號" placeholder="新床號或代號"><button class="p">新增個案</button></form><p class="msg" id="pm" role="status"></p></details>
 <details><summary>評估表的段落標題</summary><p>複製兩張表時使用的標題，請改成和您的評估表一致。</p><div class="row"><input id="eh0" aria-label="問題表標題"><input id="eh1" aria-label="目標表標題"></div></details>
+<details><summary>自動加入新句子</summary><p>按「完成」時，把您自己打的、句庫還沒有的句子加入選項：每日紀錄的放在「自訂句子」，個案評估的放在對應的問題或目標下面。這些句子只存在這台電腦的瀏覽器，不會放上公開網站。</p><label style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="alrn" style="width:20px;min-height:20px">完成時自動加入新句子</label></details>
 <details><summary>每週排程</summary><p>上午、下午各一組，所有個案共用。這是預設排程，可以改成您自己的。修改後只影響還沒開始寫的紀錄。</p><div id="sc"></div></details>
 <details><summary>備份、還原與清除</summary><p>紀錄只存在這台裝置的這個瀏覽器，不會上傳，也不會同步到手機或其他電腦。清除瀏覽資料會一併刪除，請以貼回 Word 的版本為準。</p><div class="row"><button id="bc">複製備份文字</button><button id="br">用下方文字還原</button><button id="bx">清除全部資料</button></div><textarea id="bk" aria-label="備份文字" placeholder="還原時把備份文字貼在這裡"></textarea></details></section>
 <div id="toast" role="status" hidden><span id="tt"></span><button id="tu">復原</button></div>
